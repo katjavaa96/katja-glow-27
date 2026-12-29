@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EE" />
+  <title>Studio Katja — Elämä ja hyvinvointi 2027</title>
+
+  <!-- Erillinen virhevahti ennen pääskriptiä: näkymä ei jää koskaan mykäksi valkoiseksi ruuduksi -->
+  <script>
+    (function () {
+      function showBootError(msg) {
+        try {
+          var box = document.getElementById('app-main');
+          if (!box) return;
+          var safe = String(msg || 'Tuntematon virhe')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          box.innerHTML =
+            '<div style="background:#FFF8F6;border:1px solid #D9B4AD;border-radius:16px;padding:18px;margin:12px 0;color:#5C2B29;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' +
+            '<h2 style="margin:0 0 8px 0;font-family:Georgia,serif;font-size:20px;color:#5C2B29;">Hups, sovelluksessa tapahtui virhe</h2>' +
+            '<p style="margin:0 0 10px 0;font-size:13px;line-height:1.45;">Kopioi alla oleva viesti vianetsintää varten:</p>' +
+            '<pre style="margin:0;padding:10px;background:#FFFFFF;border:1px solid #E8D5D1;border-radius:10px;font-size:12px;white-space:pre-wrap;word-break:break-word;">' + safe + '</pre>' +
+            '</div>';
+        } catch (e) {}
+      }
+      window.addEventListener('error', function (ev) {
+        var detail = (ev && ev.error && ev.error.stack)
+          ? ev.error.stack
+          : ((ev && ev.message ? ev.message : 'Virhe') + ' (rivi ' + (ev && ev.lineno || 0) + ')');
+        showBootError(detail);
+      });
+      window.addEventListener('unhandledrejection', function (ev) {
+        var reason = ev && ev.reason
+          ? (ev.reason.stack || ev.reason.message || String(ev.reason))
+          : 'Odottamaton lupausvirhe';
+        showBootError(reason);
+      });
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #F7F4EE;
+      --card: #FFFFFF;
+      --card-soft: #FDFBF7;
+      --sidebar: #EFEBE2;
+      --border: #E6DFD3;
+      --border-soft: #ECE6DC;
+      --prussian: #1F354D;
+      --prussian-dark: #162739;
+      --slate: #5B7C99;
+      --mist: #8EA6B8;
+      --beige: #C4AE91;
+      --porcelain: #EBF0F4;
+      --sage: #4A6B5D;
+      --sage-soft: #E7EFEC;
+      --danger: #9B4D4D;
+      --danger-soft: #F7EAEA;
+      --text: #26323F;
+      --muted: #64748B;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --shadow: 0 2px 12px rgba(31, 53, 77, 0.045);
+      --radius: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-serif {
+      font-family: var(--font-serif);
+      color: var(--prussian);
+      margin: 0;
+      font-weight: 600;
+    }
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .hidden { display: none !important; }
+    .nowrap { white-space: nowrap; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .small { font-size: 12px; }
+    .muted { color: var(--muted); }
+    .wrap-clean {
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: normal;
+      min-width: 0;
+    }
+
+    /* Pääasettelu */
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+
+    .sidebar {
+      width: 242px;
+      flex: 0 0 242px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+      background: var(--sidebar);
+      padding: 18px 14px;
+      z-index: 20;
+    }
+
+    .brand-btn {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      padding: 0 4px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--prussian);
+      margin-top: 8px;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .side-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .side-nav-btn:hover { background: rgba(255, 255, 255, 0.55); color: var(--prussian); }
+    .side-nav-btn.active { background: var(--prussian); color: #FDFBF7; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--sage);
+    }
+    .save-badge.warn { color: #9A6B4C; }
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sage);
+      display: inline-block;
+    }
+    .save-badge.warn .save-dot { background: #9A6B4C; }
+
+    .mobile-header, .mobile-bottom-nav { display: none; }
+
+    .main-area {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 22px 22px 48px;
+      min-width: 0;
+    }
+
+    @media (max-width: 599px) {
+      .sidebar { display: none; }
+      .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        padding: 9px 12px;
+        background: rgba(253, 251, 247, 0.96);
+        border-bottom: 1px solid var(--border);
+      }
+      .mobile-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: var(--prussian);
+      }
+      .mobile-brand span {
+        font-family: var(--font-serif);
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .app-container {
+        padding: 14px 12px calc(96px + env(safe-area-inset-bottom, 0px));
+      }
+      .mobile-bottom-nav {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        background: rgba(253, 251, 247, 0.98);
+        border-top: 1px solid var(--border);
+        padding: 6px 4px calc(7px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -4px 16px rgba(31, 53, 77, 0.06);
+      }
+      .mob-nav-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 5px 2px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .mob-nav-btn.active {
+        color: var(--prussian);
+        background: var(--porcelain);
+        font-weight: 600;
+      }
+    }
+
+    /* Rakenne & kortit */
+    .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+    .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+
+    @media (min-width: 780px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-soft { background: var(--card-soft); }
+    .card-vintage { background: linear-gradient(135deg, #FFFFFF 0%, #FDFBF7 60%, #EBF0F4 100%); }
+
+    .stat-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      min-width: 0;
+    }
+    .stat-val {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--prussian);
+      line-height: 1.15;
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 2px;
+    }
+    .page-title { font-size: 30px; line-height: 1.12; }
+    .card-title { font-size: 20px; line-height: 1.2; }
+
+    /* Napit & valitsimet */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      min-height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--prussian);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .btn:hover { background: var(--porcelain); border-color: var(--slate); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--prussian); border-color: var(--prussian); color: #FDFBF7; }
+    .btn-primary:hover { background: var(--prussian-dark); }
+    .btn-slate { background: var(--slate); border-color: var(--slate); color: #FFFFFF; }
+    .btn-sage { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
+    .btn-porcelain { background: var(--porcelain); border-color: #CBD7E3; color: var(--prussian); }
+    .btn-danger { background: var(--danger-soft); border-color: #DFBABA; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; min-height: 31px; font-size: 11.5px; border-radius: 9px; }
+    .btn-icon {
+      padding: 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--prussian);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .btn-close:hover { background: var(--porcelain); color: var(--prussian); }
+
+    .seg-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .seg-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .seg-tab.active { background: var(--prussian); color: #FDFBF7; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--prussian);
+    }
+    .badge-eta { background: var(--porcelain); border-color: #C7D5E2; }
+    .badge-lahi { background: #F2EBE0; border-color: #DCCAB1; }
+    .badge-oma { background: var(--sage-soft); border-color: #C2D4D0; }
+    .badge-lepo { background: var(--sidebar); border-color: var(--border); color: var(--muted); }
+
+    /* Kentät */
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--slate);
+      background: #FFFFFF;
+    }
+    .textarea { resize: none; min-height: 40px; overflow: hidden; }
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* 7 viikonpäiväpalloa aina yhdellä rivillä myös 360px leveydellä */
+    .days-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+    .day-pill {
+      min-width: 0;
+      min-height: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .day-pill.on-prussian { background: var(--prussian); border-color: var(--prussian); color: #FDFBF7; }
+    .day-pill.on-slate { background: var(--slate); border-color: var(--slate); color: #FFFFFF; }
+    .day-pill.on-mist { background: var(--mist); border-color: var(--mist); color: #FFFFFF; }
+    .day-pill.on-beige { background: var(--beige); border-color: var(--beige); color: #FFFFFF; }
+    .day-pill.on-sage { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
+    .day-pill.is-selected { box-shadow: 0 0 0 2px rgba(31, 53, 77, 0.3); }
+
+    .week-strip-btn {
+      min-height: 50px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--prussian);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 0;
+      min-width: 0;
+    }
+    .week-strip-btn.active { background: var(--prussian); border-color: var(--prussian); color: #FDFBF7; }
+    .strip-dots { display: flex; gap: 2px; height: 5px; align-items: center; }
+    .strip-dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
+
+    .pills-grid-morning {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (min-width: 520px) {
+      .pills-grid-morning { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .pill-toggle {
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--prussian);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .pill-toggle.on { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
+    .pill-toggle.on-prussian { background: var(--prussian); border-color: var(--prussian); color: #FDFBF7; }
+    .pill-toggle.on-slate { background: var(--slate); border-color: var(--slate); color: #FFFFFF; }
+
+    .routine-row {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .routine-row:first-child { border-top: 0; padding-top: 0; }
+    .routine-row:last-child { padding-bottom: 0; }
+    .routine-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .water-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--porcelain);
+      border: 1px solid #D4DFE9;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--porcelain);
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--slate); transition: width 0.25s ease; }
+
+    .rings-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 560px) {
+      .rings-layout { flex-direction: row; align-items: center; gap: 18px; }
+    }
+    .rings-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Pakollinen 3-rivinen mobiiliystävällinen treenikortti */
+    .exercise-item {
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      min-width: 0;
+    }
+    .exercise-item.done { background: var(--sage-soft); border-color: #C2D4D0; }
+    .exercise-head {
+      width: 100%;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--prussian);
+      overflow-wrap: break-word;
+      word-break: normal;
+      min-width: 0;
+    }
+    .exercise-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .exercise-check {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .exercise-check.on { background: var(--sage); border-color: var(--sage); }
+    .exercise-sets {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .exercise-desc {
+      margin-top: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+      overflow-wrap: break-word;
+      word-break: normal;
+      min-width: 0;
+    }
+
+    details.accordion {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    details.accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    details.accordion > summary::-webkit-details-marker { display: none; }
+    details.accordion[open] .chev { transform: rotate(180deg); }
+    .chev { transition: transform 0.2s ease; color: var(--muted); }
+    .accordion-body { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border-soft); }
+
+    .list-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12.5px;
+    }
+    .list-row:first-child { border-top: 0; padding-top: 0; }
+    .list-row:last-child { padding-bottom: 0; }
+
+    .bar-chart-7 {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+      height: 102px;
+      padding-top: 6px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      height: 100%;
+    }
+    .bar-track {
+      width: 100%;
+      max-width: 26px;
+      height: 58px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .bar-fill { width: 100%; background: var(--slate); border-radius: 6px 6px 0 0; }
+    .bar-fill.low { background: var(--beige); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(31, 53, 77, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 44px rgba(31, 53, 77, 0.18);
+    }
+
+    .toast {
+      position: fixed;
+      right: 14px;
+      bottom: 84px;
+      z-index: 70;
+      background: var(--prussian);
+      color: #FDFBF7;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      box-shadow: 0 12px 28px rgba(31, 53, 77, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { background: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Vasen sivupalkki (desktop >= 600px) -->
+    <aside class="sidebar" aria-label="Sivupalkki">
+      <div>
+        <button type="button" class="brand-btn" data-action="nav" data-value="koti">
+          <span id="sidebarPeonyLogo"></span>
+          <span class="brand-title">Studio Katja</span>
+          <span class="brand-sub">Elämä ja hyvinvointi 2027</span>
+        </button>
+
+        <nav class="side-nav" aria-label="Päävalikko">
+          <button type="button" class="side-nav-btn" data-action="nav" data-value="koti">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span>Koti</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-action="nav" data-value="rytmi">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Rytmi</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-action="nav" data-value="keho">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>Keho</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-action="nav" data-value="raha">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Raha</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-action="nav" data-value="glow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/></svg>
+            <span>Glow</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="flex-between">
+          <span style="font-weight:600;color:var(--prussian);">Tallennustila</span>
+          <span id="sidebarSaveBadge" class="save-badge"><span class="save-dot"></span><span>Tallennettu</span></span>
+        </div>
+        <button type="button" class="side-nav-btn" data-action="nav" data-value="asetukset" style="padding:7px 10px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Asetukset</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Pääalue -->
+    <div class="main-area">
+      <header class="mobile-header">
+        <button type="button" class="mobile-brand" data-action="nav" data-value="koti">
+          <span id="mobilePeonyLogo"></span>
+          <span>Studio Katja</span>
+        </button>
+        <div class="flex-row">
+          <span id="mobileSaveDot" class="save-dot" title="Tallennustila"></span>
+          <button type="button" class="btn-icon" aria-label="Asetukset" data-action="nav" data-value="asetukset">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="app-main" class="app-container">Ladataan Studio Katjaa…</main>
+    </div>
+  </div>
+
+  <!-- Mobiilin kiinteä alapalkki (< 600px, tasan 5 välilehteä) -->
+  <nav class="mobile-bottom-nav" aria-label="Alavalikko">
+    <button type="button" class="mob-nav-btn" data-action="nav" data-value="koti">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>Koti</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-action="nav" data-value="rytmi">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Rytmi</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-action="nav" data-value="keho">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Keho</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-action="nav" data-value="raha">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Raha</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-action="nav" data-value="glow">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/></svg>
+      <span>Glow</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="swatch" style="background:var(--mist);"></span>
+    <span id="toastMsg">Tallennettu</span>
+  </div>
+
+  <div id="modalRoot"></div>
+  <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. VAKIOT & APUFUNKTIOT
+      // ============================================================
+      var STORAGE_KEY = 'studio_katja_2027_v2';
+      var LEGACY_KEYS = [
+        'studio_katja_2027_v1',
+        'studio_katja_2027',
+        'studio_katja_state',
+        'studioKatja2027',
+        'studio_katja_v1',
+        'studio_katja'
+      ];
+
+      var DAY_NAMES = ['Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai', 'Sunnuntai'];
+      var DAY_SHORT = ['Ma', 'Ti', 'Ke', 'To', 'Pe', 'La', 'Su'];
+      var DAY_MODES = ['Etäpäivä', 'Lähipäivä', 'Oma elämä', 'Lepo ja nollaus'];
+      var MOOD_OPTIONS = ['Rauhallinen', 'Vireä', 'Neutraali', 'Väsynyt', 'Kuormittunut'];
+      var SPONTANEOUS_TYPES = [
+        'Koiralenkki',
+        'Tanssitreeni',
+        'Trampoliini Health Bounce',
+        'Yinjooga',
+        'Keppijumppa',
+        'Venyttely',
+        'Kuntosali',
+        'Muu'
+      ];
+      var WAITLIST_REASONS = [
+        'Instagram-mainos',
+        'Ilta ja väsymys',
+        'Alekampanja',
+        'Tylsyys / selaaminen',
+        'Tarve / korvaava',
+        'Muu'
+      ];
+      var MORNING_ITEMS = [
+        { key: 'venyttely', label: 'Venyttely' },
+        { key: 'lymfa', label: 'Lymfa' },
+        { key: 'vesi', label: 'Vesi' },
+        { key: 'lisaravinteet', label: 'Lisäravinteet' },
+        { key: 'folaatti', label: 'Folaatti' },
+        { key: 'ihonhoito', label: 'Ihonhoito' }
+      ];
+      var CYCLE_PHASES = [
+        { id: 'A', label: 'Jakso A', title: 'Perusrytmi', desc: 'Kaksi voimatreeniä ja yksi kevyt palauttava kävely tai jooga. Pidä illat rauhallisina.' },
+        { id: 'B', label: 'Jakso B', title: 'Kevyt ja luova', desc: 'Kevyemmät toistot, enemmän venyttelyä ja tilaa aamun luovalle blokille.' },
+        { id: 'C', label: 'Jakso C', title: 'Vireys ja kehitys', desc: 'Hieman reippaampi perusliike ja aktiivinen ulkoilu energiatason mukaan.' }
+      ];
+
+      var DEFAULT_ANCHORS = [
+        { day: 'Maanantai', mode: 'Etäpäivä', focus: 'Viikon 3 tärkeintä & kevyt käynnistys' },
+        { day: 'Tiistai', mode: 'Lähipäivä', focus: 'Päätyöpäivä & Treeni 1 illalla' },
+        { day: 'Keskiviikko', mode: 'Etäpäivä', focus: 'Luova blokki aamulla (ideapankki) & taukojumppa' },
+        { day: 'Torstai', mode: 'Lähipäivä', focus: 'Syvätyö & Treeni 2 tai koiralenkki' },
+        { day: 'Perjantai', mode: 'Etäpäivä', focus: 'Perjantai-katsaus & talouden pikacheck' },
+        { day: 'Lauantai', mode: 'Oma elämä', focus: 'Niska & vaiheet, palautuminen ja kiva tekeminen' },
+        { day: 'Sunnuntai', mode: 'Lepo ja nollaus', focus: 'Hiusten öljyhoito & viikon valmistelu' }
+      ];
+
+      var DEFAULT_MONTHS = [
+        { name: 'Tammikuu', title: 'Selkeyden aloitus', desc: 'Opintolainan jako (850 € + 3 400 € elämiskassa) ja perusrytmin vakautus.', done: false, note: '' },
+        { name: 'Helmikuu', title: 'No-spend-kuukausi', desc: 'Vain pakolliset menot ja ruoka. Kaikki mielihalut 30 pv odotuslistalle.', done: false, note: '' },
+        { name: 'Maaliskuu', title: 'Säästösiirtojen korotus', desc: 'Toteutuneiden sähkölaskujen jälkeen Danske 255 € & Nordnet 50 €.', done: false, note: '' },
+        { name: 'Huhtikuu', title: 'Kevään luova projekti', desc: 'Ensimmäisen minituoteidean kevyt luonnostelu ja testaus.', done: false, note: '' },
+        { name: 'Toukokuu', title: 'Kesään siirtyminen', desc: 'Kesäkuun puskurin varmistus ja opintojen päätösrituaali.', done: false, note: '' },
+        { name: 'Kesäkuu', title: 'Kevyt kesärytmi', desc: 'Luonto, uni ja oman työrytmin kuuntelu.', done: false, note: '' },
+        { name: 'Heinäkuu', title: 'Ruuduton heinäkuu', desc: 'Vähemmän somea, enemmän kirjoja ja ulkoilua.', done: false, note: '' },
+        { name: 'Elokuu', title: 'Syksyn suunta', desc: 'Talouskatsaus ja syksyn kalenterin valmistelu.', done: false, note: '' },
+        { name: 'Syyskuu', title: 'Arjen ankkurit', desc: 'Iltarutiinit ja ruuduttomat illat klo 19 takaisin käyttöön.', done: false, note: '' },
+        { name: 'Lokakuu', title: 'No-spend & karsinta', desc: 'Kaappien lempeä karsinta ja ylimääräisten myynti.', done: false, note: '' },
+        { name: 'Marraskuu', title: 'Valmistumisen viimeistely', desc: 'Puskurin tarkistus ja palautumisen suojelu pimeimpään aikaan.', done: false, note: '' },
+        { name: 'Joulukuu', title: 'Vuoden 2027 katsaus', desc: 'Onnistumisten juhlistaminen ja 4–6 tunnin työpäivän seuraava askel.', done: false, note: '' }
+      ];
+
+      var WORKOUT_PROGRAMS = [
+        {
+          id: 'treeni1',
+          title: 'Treeni 1 — Kokovartalo A',
+          subtitle: 'Perusvoima ja vakaus (koti tai kuntosali)',
+          items: [
+            { id: 't1_1', label: 'Alavartalo: etureidet ja pakarat (polvidominanssi)', sets: '2–3 × 10–12', a: 'Koti: kehonpaino- tai tuolille istuutuminen, kuminauha polvien yllä', b: 'Sali: jalkaprässi tai maljakyykky kahvakuulalla' },
+            { id: 't1_2', label: 'Ylävartalo: rinta, etuolkapäät ja ojentajat (työntö)', sets: '2–3 × 8–12', a: 'Koti: punnerrus seinää, pöytää tai lattiaa vasten', b: 'Sali: rintaprässi tai käsipainopenkki' },
+            { id: 't1_3', label: 'Yläselkä ja hauis (veto)', sets: '2–3 × 10–12', a: 'Koti: kulmasoutu kuminauhalla tai vesipulloilla', b: 'Sali: alataljasoutu tai ylätalja' },
+            { id: 't1_4', label: 'Keskivartalo ja ryhti', sets: '2 × 30–45 s', a: 'Koti: kuollut ötökkä tai polvilankku', b: 'Sali: pallorutistus tai lankku' }
+          ]
+        },
+        {
+          id: 'treeni2',
+          title: 'Treeni 2 — Kokovartalo B',
+          subtitle: 'Takaketju, tasapaino ja liikkuvuus',
+          items: [
+            { id: 't2_1', label: 'Takaketju: takareidet ja pakarat (lantiosarana)', sets: '2–3 × 10–12', a: 'Koti: lantionnosto lattialla tai hyvää huomenta -liike', b: 'Sali: suorin jaloin maastaveto tai lonkanojennus' },
+            { id: 't2_2', label: 'Olkapäät ja lapatuki (pystytyöntö / vipunosto)', sets: '2–3 × 10–12', a: 'Koti: pystypunnerrus kuminauhalla tai kevyillä painoilla', b: 'Sali: pystypunnerruslaite tai käsipainot' },
+            { id: 't2_3', label: 'Lapojen lähentäjät ja niskan tuki', sets: '2 × 12–15', a: 'Koti: kasvoille veto kuminauhalla tai lapapunnerrus', b: 'Sali: face pull taljassa tai takahartialaite' },
+            { id: 't2_4', label: 'Yksi jalka ja tasapaino', sets: '2 × 8 / puoli', a: 'Koti: tuettu askelkyykky tai varpaille nousu', b: 'Sali: bulgarialainen askelkyykky tai pohjelaite' }
+          ]
+        },
+        {
+          id: 'niska',
+          title: 'Niska ja vaiheet',
+          subtitle: 'Lempeä palauttava kokonaisuus kuormittaviin päiviin',
+          items: [
+            { id: 'n_1', label: 'Niska-hartiaseudun avaus ja kierto', sets: '2 min rauhallisesti', a: 'Koti: hidas pään kierto, hartioiden nosto ja lasku', b: 'Sali: keppijumppa ja lapojen pyöritys' },
+            { id: 'n_2', label: 'Rintarangan liikkuvuus ja hengitys', sets: '2 × 8 / puoli', a: 'Koti: kirjan avaus kyljellään tai kissan selkä', b: 'Sali: vaahtorulla ja rintarangan ojennus' },
+            { id: 'n_3', label: 'Lymfa ja kevyt tärinä', sets: '2–5 min', a: 'Koti: trampoliini Health Bounce tai kantapääpomput', b: 'Sali: kevyt kävely matolla + ravistelu' }
+          ]
+        }
+      ];
+
+      function asArray(v) { return Array.isArray(v) ? v : []; }
+      function asObject(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
+      function clone(v) { return JSON.parse(JSON.stringify(v)); }
+      function uid(prefix) { return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+      function esc(s) {
+        return String(s === undefined || s === null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function toDateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function todayStr() { return toDateStr(new Date()); }
+      function parseDateStr(ds) {
+        var p = String(ds || '').split('-');
+        if (p.length === 3) {
+          var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0);
+          if (!isNaN(d.getTime())) return d;
+        }
+        return new Date();
+      }
+      function getWeekdayIdx(ds) {
+        var dow = parseDateStr(ds).getDay();
+        return dow === 0 ? 6 : dow - 1;
+      }
+      function getWeekStart(ds) {
+        var d = parseDateStr(ds);
+        d.setDate(d.getDate() - getWeekdayIdx(ds));
+        return toDateStr(d);
+      }
+      function getWeekDates(ws) {
+        var arr = [];
+        var base = parseDateStr(ws);
+        for (var i = 0; i < 7; i++) {
+          var d = new Date(base.getTime());
+          d.setDate(base.getDate() + i);
+          arr.push(toDateStr(d));
+        }
+        return arr;
+      }
+      function getISOWeekKey(ds) {
+        var d = parseDateStr(ds);
+        var target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        var dayNr = (target.getUTCDay() + 6) % 7;
+        target.setUTCDate(target.getUTCDate() - dayNr + 3);
+        var firstThursday = target.valueOf();
+        target.setUTCMonth(0, 1);
+        if (target.getUTCDay() !== 4) {
+          target.setUTCMonth(0, 1 + ((4 - target.getUTCDay()) + 7) % 7);
+        }
+        var wk = 1 + Math.ceil((firstThursday - target.valueOf()) / 604800000);
+        return 'Vko ' + wk;
+      }
+      function fmtShortFi(ds) {
+        var d = parseDateStr(ds);
+        return d.getDate() + '.' + (d.getMonth() + 1) + '.';
+      }
+      function fmtFullFi(ds) {
+        var d = parseDateStr(ds);
+        return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+      }
+      function fmtEuro(n) {
+        var val = Math.round((Number(n) || 0) * 100) / 100;
+        var s = val % 1 === 0 ? String(val) : val.toFixed(2).replace('.', ',');
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0€';
+      }
+      function fmtLiters(dl) {
+        var l = (Number(dl) || 0) / 10;
+        return l.toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + '\u00A0l';
+      }
+      function daysLeft30(ds) {
+        var start = parseDateStr(ds).getTime();
+        var now = parseDateStr(todayStr()).getTime();
+        var elapsed = Math.floor((now - start) / 86400000);
+        return Math.max(0, 30 - elapsed);
+      }
+      function modeBadgeClass(mode) {
+        if (mode === 'Lähipäivä') return 'badge badge-lahi';
+        if (mode === 'Oma elämä') return 'badge badge-oma';
+        if (mode === 'Lepo ja nollaus') return 'badge badge-lepo';
+        return 'badge badge-eta';
+      }
+
+      // ============================================================
+      // 2. PIONI-LOGO (yksiviivainen, ilmava line-art-piirros)
+      // ============================================================
+      var PEONY_PATH_1 = 'M 59 77 C 55 92, 41 98, 29 92 C 20 87, 20 75, 29 69 C 35 65, 44 64, 46 68 C 47 71, 39 73, 29 70 C 16 66, 10 52, 16 40 C 20 33, 27 32, 33 35 C 27 25, 34 17, 45 18 C 52 19, 57 23, 59 31 C 61 23, 67 17, 76 18 C 86 19, 93 26, 91 37 C 98 37, 106 43, 107 53 C 108 64, 98 73, 86 72 C 78 72, 74 68, 77 65 C 80 63, 88 66, 92 72 C 99 79, 95 92, 83 96 C 71 99, 61 90, 59 77';
+      var PEONY_PATH_2 = 'M 56 73 C 43 68, 32 58, 31 45 C 30 34, 41 26, 51 29 C 55 30, 56 33, 52 36 C 45 41, 41 50, 44 59 C 47 67, 55 72, 62 72';
+      var PEONY_PATH_3 = 'M 61 72 C 76 69, 88 58, 88 45 C 88 33, 77 27, 67 30 C 63 31, 62 35, 67 38 C 74 42, 77 50, 74 59 C 71 67, 63 72, 57 73';
+      var PEONY_PATH_4 = 'M 56 71 C 46 65, 45 50, 53 42 C 58 37, 65 39, 66 45 C 67 51, 61 60, 53 67 M 63 70 C 73 63, 74 49, 67 42 M 56 48 C 56 43, 63 42, 64 46 C 64 50, 59 51, 58 48 C 58 46, 61 46, 61 48';
+
+      function peonyLogoSVG(size) {
+        var s = Number(size) || 64;
+        var sw = s <= 40 ? 3.8 : 2.7;
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120" fill="none" stroke="#1F354D" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+          + '<path d="' + PEONY_PATH_1 + '"/>'
+          + '<path d="' + PEONY_PATH_2 + '"/>'
+          + '<path d="' + PEONY_PATH_3 + '"/>'
+          + '<path d="' + PEONY_PATH_4 + '"/>'
+          + '</svg>';
+      }
+
+      function renderPeonySvg(size) {
+        return peonyLogoSVG(size);
+      }
+
+      // ============================================================
+      // 3. TALLENNUSTILA (localStorage + memoryStorage fallback)
+      // ============================================================
+      var memoryStorage = {};
+      var usingMemoryOnly = false;
+
+      function safeGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) {
+          usingMemoryOnly = true;
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+      }
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+          usingMemoryOnly = false;
+          return true;
+        } catch (e) {
+          usingMemoryOnly = true;
+          memoryStorage[key] = String(val);
+          return false;
+        }
+      }
+      function safeClear() {
+        try {
+          for (var i = 0; i < LEGACY_KEYS.length; i++) window.localStorage.removeItem(LEGACY_KEYS[i]);
+        } catch (e) { usingMemoryOnly = true; }
+        memoryStorage = {};
+      }
+
+      function createDefaultState() {
+        return {
+          version: 8,
+          currentView: 'koti',
+          rytmiTab: 'viikko',
+          kehoTab: 'treenit',
+          reviewTab: 'pe',
+          selectedDate: todayStr(),
+          selectedQuarter: 'Q1',
+          lastSavedISO: null,
+          days: {},
+          morning: {},
+          weeks: {},
+          spontaneousWorkouts: [],
+          brainDump: [],
+          activeCyclePhase: 'A',
+          dayAnchors: clone(DEFAULT_ANCHORS),
+          months: clone(DEFAULT_MONTHS),
+          workoutChoices: {},
+          workoutDone: {},
+          savingsTarget: 4000,
+          savingsLedger: [],
+          waitlist: [],
+          avoidedLog: [],
+          funMoneyBudget: 50,
+          funMoneyHistory: [],
+          quarterlyReviews: { Q1: '', Q2: '', Q3: '', Q4: '' },
+          booksTarget: 12,
+          bookshelf: [],
+          passiveIdeaMain: '',
+          passiveIdeas: []
+        };
+      }
+
+      function safeMergeState(raw) {
+        var base = createDefaultState();
+        var src = asObject(raw);
+        var out = Object.assign({}, base, src);
+
+        out.days = asObject(src.days || src.daily);
+        out.morning = asObject(src.morning);
+        out.weeks = asObject(src.weeks || src.weekly);
+        out.spontaneousWorkouts = asArray(src.spontaneousWorkouts || src.spontaneous);
+        out.brainDump = asArray(src.brainDump);
+
+        var ra = asArray(src.dayAnchors);
+        out.dayAnchors = ra.length === 7 ? clone(ra) : clone(DEFAULT_ANCHORS);
+
+        var rm = asArray(src.months || src.monthlyChallenges);
+        out.months = rm.length === 12 ? rm.map(function (m, i) {
+          var mo = asObject(m);
+          return {
+            name: mo.name || DEFAULT_MONTHS[i].name,
+            title: mo.title || DEFAULT_MONTHS[i].title,
+            desc: mo.desc || DEFAULT_MONTHS[i].desc,
+            done: Boolean(mo.done),
+            note: String(mo.note || '')
+          };
+        }) : clone(DEFAULT_MONTHS);
+
+        out.workoutChoices = asObject(src.workoutChoices);
+        out.workoutDone = asObject(src.workoutDone);
+        out.savingsTarget = Number(src.savingsTarget) > 0 ? Number(src.savingsTarget) : 4000;
+        out.savingsLedger = asArray(src.savingsLedger || src.savings).map(function (sv) {
+          var o = asObject(sv);
+          return {
+            id: o.id || uid('sv'),
+            date: o.date || todayStr(),
+            category: o.category === 'Sijoitus' ? 'Sijoitus' : 'Kuukausisäästö',
+            source: (o.source === 'Laina' || /\[Laina\]/i.test(String(o.note || ''))) ? 'Laina' : 'Oma',
+            amount: Number(o.amount) || 0,
+            note: String(o.note || '')
+          };
+        });
+        out.waitlist = asArray(src.waitlist).map(function (w) {
+          var o = asObject(w);
+          return {
+            id: o.id || uid('wl'),
+            title: String(o.title || ''),
+            amount: Number(o.amount) || 0,
+            reason: o.reason || 'Muu',
+            date: o.date || todayStr()
+          };
+        });
+        out.avoidedLog = asArray(src.avoidedLog).map(function (a) {
+          var o = asObject(a);
+          return { id: o.id || uid('av'), title: String(o.title || ''), amount: Number(o.amount) || 0, date: o.date || todayStr() };
+        });
+        out.funMoneyBudget = Number(src.funMoneyBudget) >= 0 ? Number(src.funMoneyBudget) : 50;
+        out.funMoneyHistory = asArray(src.funMoneyHistory).map(function (x) { return Number(x) || 0; });
+        out.quarterlyReviews = Object.assign({ Q1: '', Q2: '', Q3: '', Q4: '' }, asObject(src.quarterlyReviews));
+        out.booksTarget = Number(src.booksTarget) > 0 ? Number(src.booksTarget) : 12;
+        out.bookshelf = asArray(src.bookshelf || src.books).map(function (b) {
+          var o = asObject(b);
+          return { id: o.id || uid('bk'), title: String(o.title || ''), author: String(o.author || ''), status: o.status === 'Luettu' ? 'Luettu' : 'Kesken' };
+        });
+        out.passiveIdeaMain = String(src.passiveIdeaMain || '');
+        out.passiveIdeas = asArray(src.passiveIdeas || src.ideas).map(function (pi) {
+          if (typeof pi === 'string') return { id: uid('pi'), text: pi };
+          var o = asObject(pi);
+          return { id: o.id || uid('pi'), text: String(o.text || '') };
+        });
+
+        // Vanha folate -> morning.folaatti
+        Object.keys(out.days).forEach(function (ds) {
+          var dd = asObject(out.days[ds]);
+          if (dd.folate) {
+            if (!out.morning[ds] || typeof out.morning[ds] !== 'object') out.morning[ds] = {};
+            out.morning[ds].folaatti = true;
+          }
+        });
+
+        var valid = ['koti', 'rytmi', 'keho', 'raha', 'glow', 'asetukset'];
+        if (valid.indexOf(out.currentView) === -1) out.currentView = 'koti';
+        if (!out.selectedDate) out.selectedDate = todayStr();
+        return out;
+      }
+
+      function loadState() {
+        var raw = null;
+        for (var i = 0; i < LEGACY_KEYS.length; i++) {
+          var found = safeGet(LEGACY_KEYS[i]);
+          if (found) { raw = found; break; }
+        }
+        if (!raw) return createDefaultState();
+        try { return safeMergeState(JSON.parse(raw)); } catch (e) { return createDefaultState(); }
+      }
+
+      var state = loadState();
+
+      function saveState(toastMsg) {
+        state.lastSavedISO = new Date().toISOString();
+        safeSet(STORAGE_KEY, JSON.stringify(state));
+        updateChrome();
+        if (toastMsg) showToast(toastMsg, false);
+      }
+
+      function getDay(ds) {
+        if (!state.days[ds] || typeof state.days[ds] !== 'object') {
+          state.days[ds] = { waterDl: 0, lymph: false, skin: false, screenFree: false, noSpend: false, energy: null, sleep: '', intention: '' };
+        }
+        return state.days[ds];
+      }
+      function getMorning(ds) {
+        if (!state.morning[ds] || typeof state.morning[ds] !== 'object') {
+          state.morning[ds] = { venyttely: false, lymfa: false, vesi: false, lisaravinteet: false, folaatti: false, ihonhoito: false };
+        }
+        return state.morning[ds];
+      }
+      function getWeek(ws) {
+        if (!state.weeks[ws] || typeof state.weeks[ws] !== 'object') {
+          state.weeks[ws] = {
+            modes: state.dayAnchors.map(function (a) { return a.mode; }),
+            lockedMoves: [false, false, false],
+            fishCount: 0,
+            hairOil: false,
+            hairOilWeekKey: getISOWeekKey(ws),
+            mood: '',
+            priorities: [{ text: '', done: false }, { text: '', done: false }, { text: '', done: false }],
+            fridayReview: { q1: '', q2: '', q3: '' },
+            sundayReview: { q1: '', q2: '', q3: '' }
+          };
+        }
+        var w = state.weeks[ws];
+        if (!Array.isArray(w.modes) || w.modes.length !== 7) w.modes = state.dayAnchors.map(function (a) { return a.mode; });
+        if (!Array.isArray(w.lockedMoves) || w.lockedMoves.length !== 3) w.lockedMoves = [false, false, false];
+        if (!Array.isArray(w.priorities) || w.priorities.length !== 3) w.priorities = [{ text: '', done: false }, { text: '', done: false }, { text: '', done: false }];
+        w.fridayReview = asObject(w.fridayReview);
+        w.sundayReview = asObject(w.sundayReview);
+        return w;
+      }
+
+      // ============================================================
+      // 4. UI-APURIT
+      // ============================================================
+      var toastTimer = null;
+      function showToast(msg, isErr) {
+        var el = document.getElementById('toast');
+        var txt = document.getElementById('toastMsg');
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        el.className = 'toast show' + (isErr ? ' err' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+      }
+
+      function updateChrome() {
+        var badge = document.getElementById('sidebarSaveBadge');
+        var dot = document.getElementById('mobileSaveDot');
+        if (badge) {
+          badge.className = usingMemoryOnly ? 'save-badge warn' : 'save-badge';
+          badge.innerHTML = '<span class="save-dot"></span><span>' + (usingMemoryOnly ? 'Muistissa' : 'Tallennettu') + '</span>';
+        }
+        if (dot) dot.style.background = usingMemoryOnly ? '#9A6B4C' : 'var(--sage)';
+        var btns = document.querySelectorAll('.side-nav-btn, .mob-nav-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-value') === state.currentView);
+        }
+      }
+
+      function autoGrow(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(38, el.scrollHeight) + 'px';
+      }
+      function autoGrowAll() {
+        var list = document.querySelectorAll('textarea.auto-grow');
+        for (var i = 0; i < list.length; i++) autoGrow(list[i]);
+      }
+
+      function playChime() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          var ctx = new Ctx();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(528, ctx.currentTime);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.95);
+        } catch (e) {}
+      }
+
+      function computeYearlyStats() {
+        var moveWeeks = 0;
+        var waterDays = 0;
+        var daysObj = asObject(state.days);
+        var weeksObj = asObject(state.weeks);
+        Object.keys(daysObj).forEach(function (ds) {
+          if (Number(asObject(daysObj[ds]).waterDl) >= 20) waterDays++;
+        });
+        Object.keys(weeksObj).forEach(function (ws) {
+          if (asArray(asObject(weeksObj[ws]).lockedMoves).filter(Boolean).length >= 3) moveWeeks++;
+        });
+        var omaSaved = 0;
+        var lainaSaved = 0;
+        asArray(state.savingsLedger).forEach(function (sv) {
+          var o = asObject(sv);
+          var amt = Number(o.amount) || 0;
+          if (o.source === 'Laina') lainaSaved += amt;
+          else omaSaved += amt;
+        });
+        var avoidedTotal = asArray(state.avoidedLog).reduce(function (s, a) { return s + (Number(asObject(a).amount) || 0); }, 0);
+        var booksRead = asArray(state.bookshelf).filter(function (b) { return asObject(b).status === 'Luettu'; }).length;
+        return {
+          moveWeeks: moveWeeks,
+          waterDays: waterDays,
+          omaSaved: omaSaved,
+          lainaSaved: lainaSaved,
+          totalSaved: omaSaved + lainaSaved,
+          avoidedTotal: avoidedTotal,
+          booksRead: booksRead
+        };
+      }
+
+      function buildRingsSVG(pcts) {
+        var colors = ['#1F354D', '#C4AE91', '#5B7C99', '#8EA6B8'];
+        var radii = [56, 44, 32, 20];
+        var body = '';
+        for (var i = 0; i < 4; i++) {
+          var r = radii[i];
+          var c = 2 * Math.PI * r;
+          var p = Math.max(0, Math.min(1, pcts[i] || 0));
+          body += '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="#ECE6DC" stroke-width="7"/>';
+          body += '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="' + colors[i] + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(1) + '" transform="rotate(-90 66 66)"/>';
+        }
+        var avg = Math.round(((pcts[0] + pcts[1] + pcts[2] + pcts[3]) / 4) * 100);
+        return '<div style="position:relative;width:132px;height:132px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">'
+          + '<svg viewBox="0 0 132 132" width="132" height="132">' + body + '</svg>'
+          + '<span class="font-serif tabular nowrap" style="position:absolute;font-size:18px;font-weight:600;color:var(--prussian);">' + avg + '\u00A0%</span>'
+          + '</div>';
+      }
+
+      // ============================================================
+      // 5. KOTI
+      // ============================================================
+      function renderKoti() {
+        var sel = state.selectedDate;
+        var ws = getWeekStart(sel);
+        var wDates = getWeekDates(ws);
+        var wkKey = getISOWeekKey(ws);
+        var wdIdx = getWeekdayIdx(sel);
+        var w = getWeek(ws);
+        var d = getDay(sel);
+        var m = getMorning(sel);
+        var anchor = asObject(state.dayAnchors[wdIdx]);
+        var mode = w.modes[wdIdx] || anchor.mode || 'Etäpäivä';
+
+        var morningDone = MORNING_ITEMS.filter(function (it) { return Boolean(m[it.key]); }).length;
+        var movesDone = asArray(w.lockedMoves).filter(Boolean).length;
+        var skinDone = 0, screenDone = 0, noSpendDone = 0, waterFullDays = 0;
+        wDates.forEach(function (ds, i) {
+          var dd = asObject(state.days[ds]);
+          if (dd.skin) skinDone++;
+          if (i < 5 && dd.screenFree) screenDone++;
+          if (dd.noSpend) noSpendDone++;
+          if (Number(dd.waterDl) >= 20) waterFullDays++;
+        });
+        var waterDl = Number(d.waterDl) || 0;
+        var waterPct = Math.min(100, Math.round((waterDl / 20) * 100));
+        var daySpont = asArray(state.spontaneousWorkouts).filter(function (sp) { return sp.date === sel; });
+        var curMonthObj = asObject(state.months[parseDateStr(sel).getMonth()] || state.months[0]);
+
+        return '<div class="stack">'
+          // 1. Viikonpäiväpalkki
+          + '<section class="card" style="padding:12px;">'
+          + '<div class="flex-between" style="margin-bottom:8px;">'
+          + '<div class="flex-row">'
+          + '<button type="button" class="btn btn-sm" data-action="shift-date" data-value="-7">&lt;</button>'
+          + '<span class="small tabular" style="font-weight:600;color:var(--prussian);">' + esc(wkKey) + ' · ' + fmtShortFi(wDates[0]) + '–' + fmtShortFi(wDates[6]) + '</span>'
+          + '<button type="button" class="btn btn-sm" data-action="shift-date" data-value="7">&gt;</button>'
+          + '</div>'
+          + (sel !== todayStr() ? '<button type="button" class="btn btn-porcelain btn-sm" data-action="select-date" data-value="' + todayStr() + '">Tänään</button>' : '<span class="small" style="color:var(--sage);font-weight:600;">Tänään</span>')
+          + '</div>'
+          + '<div class="days-grid-7">'
+          + wDates.map(function (ds, i) {
+              var act = ds === sel;
+              var dd = asObject(state.days[ds]);
+              var hasW = Number(dd.waterDl) >= 15;
+              var hasS = asArray(state.spontaneousWorkouts).some(function (sp) { return sp.date === ds; });
+              return '<button type="button" class="week-strip-btn' + (act ? ' active' : '') + '" data-action="select-date" data-value="' + ds + '">'
+                + '<span style="font-size:10px;opacity:0.8;">' + DAY_SHORT[i] + '</span>'
+                + '<span class="tabular" style="font-size:12px;font-weight:600;">' + parseDateStr(ds).getDate() + '</span>'
+                + '<span class="strip-dots">'
+                + (hasW ? '<span class="strip-dot" style="background:' + (act ? '#DCE5EE' : '#5B7C99') + ';"></span>' : '')
+                + (hasS ? '<span class="strip-dot" style="background:' + (act ? '#E7EFEC' : '#4A6B5D') + ';"></span>' : '')
+                + '</span></button>';
+            }).join('')
+          + '</div></section>'
+
+          // 2. Tervehdys & Päivän intentio + pikanapit
+          + '<section class="card card-vintage stack-sm">'
+          + '<h1 class="page-title">' + DAY_NAMES[wdIdx] + ' <span style="font-style:italic;color:var(--slate);font-weight:500;">' + fmtShortFi(sel) + '</span></h1>'
+          + '<div><label class="field-label" for="dayIntention">Päivän intentio</label>'
+          + '<textarea id="dayIntention" rows="1" class="textarea auto-grow wrap-clean" placeholder="Mihin haluat keskittyä tänään?" data-input="day-intention" data-id="' + sel + '">' + esc(d.intention || '') + '</textarea></div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
+          + '<button type="button" class="btn btn-primary" data-action="open-modal" data-value="saving">+ Kirjaa säästö</button>'
+          + '<button type="button" class="btn btn-porcelain" data-action="open-modal" data-value="waitlist">+ Odotuslista</button>'
+          + '</div></section>'
+
+          // 3. Yksi yhteinen Vesimittari
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between" style="align-items:flex-start;">'
+          + '<div><h2 class="card-title">Vesimittari</h2><p class="small muted">Tavoite 1,5–2 l</p></div>'
+          + '<div class="nowrap"><span class="font-serif tabular nowrap" style="font-size:25px;font-weight:600;color:var(--slate);">' + fmtLiters(waterDl) + '</span><span class="small muted nowrap"> · ' + waterPct + '%</span></div>'
+          + '</div>'
+          + '<div class="water-box">'
+          + '<svg width="44" height="68" viewBox="0 0 44 68" style="flex-shrink:0;" aria-hidden="true">'
+          + '<defs><clipPath id="wc"><rect x="4" y="4" width="36" height="60" rx="8"/></clipPath></defs>'
+          + '<rect x="4" y="4" width="36" height="60" rx="8" fill="#FFFFFF" stroke="#5B7C99" stroke-width="2"/>'
+          + '<g clip-path="url(#wc)"><rect x="4" y="' + (64 - Math.round(60 * waterPct / 100)) + '" width="36" height="' + Math.round(60 * waterPct / 100) + '" fill="#8EA6B8"/></g>'
+          + '<text x="22" y="38" text-anchor="middle" font-size="9.5" font-weight="600" fill="' + (waterPct > 45 ? '#FFFFFF' : '#1F354D') + '">' + waterPct + '%</text>'
+          + '</svg>'
+          + '<div class="stack-sm" style="flex:1;min-width:0;gap:7px;">'
+          + '<div class="flex-row">'
+          + '<button type="button" class="btn btn-slate btn-sm" data-action="water-add" data-id="' + sel + '" data-value="2.5">+ 2,5 dl</button>'
+          + '<button type="button" class="btn btn-primary btn-sm" data-action="water-add" data-id="' + sel + '" data-value="4">+ 4 dl (aamun iso lasi)</button>'
+          + '</div>'
+          + '<div class="flex-row">'
+          + '<button type="button" class="btn btn-sm" data-action="water-add" data-id="' + sel + '" data-value="-2.5">− 2,5 dl</button>'
+          + '</div></div></div>'
+          + '<div><div class="flex-between small" style="margin-bottom:5px;"><span>Viikon 2 l -päivät</span><span class="muted tabular">' + waterFullDays + ' / 7</span></div>'
+          + '<div class="days-grid-7">'
+          + wDates.map(function (ds, i) {
+              var full = Number(asObject(state.days[ds]).waterDl) >= 20;
+              return '<button type="button" class="day-pill' + (full ? ' on-slate' : '') + (ds === sel ? ' is-selected' : '') + '" data-action="select-date" data-value="' + ds + '">' + DAY_SHORT[i] + '</button>';
+            }).join('')
+          + '</div></div></section>'
+
+          // 4. Päivän rutiinit & Rytmi
+          + '<section class="card">'
+          + '<div class="rings-layout">'
+          + buildRingsSVG([movesDone / 3, noSpendDone / 7, skinDone / 7, screenDone / 5])
+          + '<div style="flex:1;min-width:0;">'
+          + '<h2 class="card-title">Päivän rutiinit &amp; Rytmi</h2>'
+          + '<div class="rings-legend">'
+          + '<span><span class="swatch" style="background:#1F354D;"></span> Liike ' + movesDone + '/3</span>'
+          + '<span><span class="swatch" style="background:#C4AE91;"></span> Ei heräteostoja ' + noSpendDone + '/7</span>'
+          + '<span><span class="swatch" style="background:#5B7C99;"></span> Iltaihonhoito ' + skinDone + '/7</span>'
+          + '<span><span class="swatch" style="background:#8EA6B8;"></span> Ruuduton ' + screenDone + '/5</span>'
+          + '</div></div></div>'
+
+          + '<div class="routine-row">'
+          + '<div class="routine-head"><strong style="color:var(--prussian);">Aamu</strong><span class="badge tabular">' + morningDone + ' / 6</span></div>'
+          + '<div class="pills-grid-morning">'
+          + MORNING_ITEMS.map(function (it) {
+              var on = Boolean(m[it.key]);
+              return '<button type="button" class="pill-toggle' + (on ? ' on' : '') + '" data-action="toggle-morning" data-id="' + sel + '" data-value="' + it.key + '">' + esc(it.label) + (on ? ' ✓' : '') + '</button>';
+            }).join('')
+          + '</div></div>'
+
+          + '<div class="routine-row">'
+          + '<div class="routine-head"><span class="flex-row"><span class="swatch" style="background:#4A6B5D;"></span><strong style="color:var(--prussian);">Istumasääntö &amp; lymfa</strong></span>'
+          + '<button type="button" class="btn btn-porcelain btn-sm" data-action="open-modal" data-value="timer">Ajastin</button></div>'
+          + '<div class="flex-row"><button type="button" class="pill-toggle' + (d.lymph ? ' on' : '') + '" data-action="toggle-day" data-id="' + sel + '" data-value="lymph">' + (d.lymph ? 'Tehty tänään ✓' : 'Merkitse tehdyksi') + '</button></div>'
+          + '</div>'
+
+          + '<div class="routine-row">'
+          + '<div class="routine-head"><span class="flex-row"><span class="swatch" style="background:#1F354D;"></span><strong style="color:var(--prussian);">Päivän liike (' + movesDone + '/3 viikossa)</strong></span>'
+          + '<button type="button" class="btn btn-sm" data-action="open-modal" data-value="spontaneous">+ Lisää spontaani liike</button></div>'
+          + '<div class="flex-row">'
+          + [0, 1, 2].map(function (idx) {
+              return '<button type="button" class="day-pill' + (w.lockedMoves[idx] ? ' on-prussian' : '') + '" style="width:36px;" data-action="toggle-locked-move" data-id="' + ws + '" data-value="' + idx + '">' + (idx + 1) + '</button>';
+            }).join('')
+          + '</div>'
+          + (daySpont.length ? '<div class="chip-wrap">' + daySpont.map(function (sp) {
+              return '<span class="badge badge-oma">' + esc(sp.type) + (sp.minutes ? ' · ' + sp.minutes + ' min' : '')
+                + ' <button type="button" style="border:0;background:transparent;padding:0 2px;color:var(--muted);" data-action="del-spont" data-id="' + esc(sp.id) + '" aria-label="Poista">✕</button></span>';
+            }).join('') + '</div>' : '')
+          + '</div>'
+
+          + '<div class="routine-row">'
+          + '<div class="routine-head"><span class="flex-row"><span class="swatch" style="background:#5B7C99;"></span><span>Iltaihonhoito</span></span><span class="small muted tabular">' + skinDone + '/7</span></div>'
+          + '<div class="days-grid-7">'
+          + wDates.map(function (ds, i) {
+              return '<button type="button" class="day-pill' + (asObject(state.days[ds]).skin ? ' on-slate' : '') + '" data-action="toggle-day" data-id="' + ds + '" data-value="skin">' + DAY_SHORT[i] + '</button>';
+            }).join('')
+          + '</div></div>'
+
+          + '<div class="routine-row">'
+          + '<div class="routine-head"><span class="flex-row"><span class="swatch" style="background:#8EA6B8;"></span><span>Ruuduton ilta klo 19</span></span><span class="small muted tabular">' + screenDone + '/5</span></div>'
+          + '<div class="days-grid-7">'
+          + wDates.map(function (ds, i) {
+              return '<button type="button" class="day-pill' + (asObject(state.days[ds]).screenFree ? ' on-mist' : '') + '" data-action="toggle-day" data-id="' + ds + '" data-value="screenFree">' + DAY_SHORT[i] + '</button>';
+            }).join('')
+          + '</div></div>'
+
+          + '<div class="routine-row">'
+          + '<div class="routine-head"><span class="flex-row"><span class="swatch" style="background:#C4AE91;"></span><span>Ei heräteostoja</span></span><span class="small muted tabular">' + noSpendDone + '/7</span></div>'
+          + '<div class="days-grid-7">'
+          + wDates.map(function (ds, i) {
+              return '<button type="button" class="day-pill' + (asObject(state.days[ds]).noSpend ? ' on-beige' : '') + '" data-action="toggle-day" data-id="' + ds + '" data-value="noSpend">' + DAY_SHORT[i] + '</button>';
+            }).join('')
+          + '</div></div></section>'
+
+          // 5. Tänään-kortti
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">Tänään · ' + DAY_NAMES[wdIdx] + '</h2>'
+          + '<button type="button" class="' + modeBadgeClass(mode) + '" data-action="cycle-mode" data-id="' + ws + '" data-value="' + wdIdx + '">' + esc(mode) + ' ↻</button></div>'
+          + '<p class="small wrap-clean">' + esc(anchor.focus || '') + '</p></section>'
+
+          // 6. Energia tänään
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">Energia tänään</h2><span class="small muted tabular">' + (d.energy ? d.energy + ' / 5' : 'Valitse 1–5') + '</span></div>'
+          + '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">'
+          + [1, 2, 3, 4, 5].map(function (n) {
+              return '<button type="button" class="pill-toggle' + (d.energy === n ? ' on-prussian' : '') + '" data-action="set-energy" data-id="' + sel + '" data-value="' + n + '">' + n + '</button>';
+            }).join('')
+          + '</div>'
+          + '<div class="flex-between"><span class="small muted">Uni viime yönä</span>'
+          + '<div class="flex-row">'
+          + ['Huono', 'Ok', 'Hyvä'].map(function (opt) {
+              return '<button type="button" class="pill-toggle' + (d.sleep === opt ? ' on-slate' : '') + '" style="min-height:30px;padding:4px 11px;font-size:11.5px;" data-action="set-sleep" data-id="' + sel + '" data-value="' + opt + '">' + opt + '</button>';
+            }).join('')
+          + '</div></div></section>'
+
+          // 7. Haitarit
+          + '<details class="accordion"><summary><span class="font-serif" style="font-size:19px;font-weight:600;color:var(--prussian);">Viikon 3 tärkeintä</span><span class="chev">▾</span></summary>'
+          + '<div class="accordion-body stack-sm">'
+          + w.priorities.map(function (p, i) {
+              var po = asObject(p);
+              return '<div style="display:flex;align-items:flex-start;gap:8px;">'
+                + '<button type="button" class="day-pill' + (po.done ? ' on-prussian' : '') + '" style="width:28px;min-height:28px;height:28px;flex-shrink:0;margin-top:5px;" data-action="toggle-prio" data-id="' + ws + '" data-value="' + i + '">' + (po.done ? '✓' : '') + '</button>'
+                + '<textarea rows="1" class="textarea auto-grow wrap-clean" placeholder="Tärkeä asia ' + (i + 1) + '..." data-input="week-prio" data-id="' + ws + '" data-value="' + i + '">' + esc(po.text || '') + '</textarea>'
+                + '</div>';
+            }).join('')
+          + '</div></details>'
+
+          + '<details class="accordion"><summary><span class="font-serif" style="font-size:19px;font-weight:600;color:var(--prussian);">Kuukausihaaste</span><span class="chev">▾</span></summary>'
+          + '<div class="accordion-body stack-sm">'
+          + '<div class="flex-between"><strong>' + esc(curMonthObj.name + ': ' + curMonthObj.title) + '</strong>'
+          + '<span class="badge ' + (curMonthObj.done ? 'badge-oma' : 'badge-lepo') + '">' + (curMonthObj.done ? 'Tehty' : 'Käynnissä') + '</span></div>'
+          + '<p class="small muted wrap-clean">' + esc(curMonthObj.desc || '') + '</p></div></details>'
+
+          + '<details class="accordion"><summary><span class="font-serif" style="font-size:19px;font-weight:600;color:var(--prussian);">Nopea ajatusten tyhjennys</span><span class="chev">▾</span></summary>'
+          + '<div class="accordion-body stack-sm">'
+          + '<form data-form="add-brain" style="display:flex;gap:8px;align-items:flex-end;">'
+          + '<textarea id="brainInput" rows="1" class="textarea auto-grow wrap-clean" placeholder="Kirjoita ajatus talteen..."></textarea>'
+          + '<button type="submit" class="btn btn-primary" style="flex-shrink:0;">Lisää</button></form>'
+          + (state.brainDump.length === 0 ? '<p class="small muted">Ei vielä kirjattuja ajatuksia.</p>' : state.brainDump.map(function (b) {
+              var bo = asObject(b);
+              return '<div class="list-row"><span class="wrap-clean" style="flex:1;">' + esc(bo.text || '') + '</span>'
+                + '<button type="button" class="btn-close" data-action="del-brain" data-id="' + esc(bo.id) + '" aria-label="Poista">✕</button></div>';
+            }).join(''))
+          + '</div></details>'
+          + '</div>';
+      }
+
+      // ============================================================
+      // 6. RYTMI (VIIKKO / KUUKAUSI)
+      // ============================================================
+      function renderRytmi() {
+        var sub = state.rytmiTab === 'kuukausi' ? 'kuukausi' : 'viikko';
+        return '<div class="stack">'
+          + '<div class="flex-between"><div><div class="eyebrow">Viikkorytmi ja kuukausihaasteet</div><h1 class="page-title">Rytmi</h1></div>'
+          + '<div class="seg-tabs">'
+          + '<button type="button" class="seg-tab' + (sub === 'viikko' ? ' active' : '') + '" data-action="set-tab" data-id="rytmiTab" data-value="viikko">Viikko</button>'
+          + '<button type="button" class="seg-tab' + (sub === 'kuukausi' ? ' active' : '') + '" data-action="set-tab" data-id="rytmiTab" data-value="kuukausi">Kuukausi</button>'
+          + '</div></div>'
+          + (sub === 'viikko' ? renderRytmiViikko() : renderRytmiKuukausi())
+          + '</div>';
+      }
+
+      function renderRytmiViikko() {
+        var ws = getWeekStart(state.selectedDate);
+        var wDates = getWeekDates(ws);
+        var wkKey = getISOWeekKey(ws);
+        var w = getWeek(ws);
+        var skin = 0, screen = 0, noSpend = 0, minE = 99, lowInfo = 'Ei vielä kirjattu';
+        wDates.forEach(function (ds, i) {
+          var dd = asObject(state.days[ds]);
+          if (dd.skin) skin++;
+          if (i < 5 && dd.screenFree) screen++;
+          if (dd.noSpend) noSpend++;
+          if (typeof dd.energy === 'number' && dd.energy < minE) {
+            minE = dd.energy;
+            lowInfo = DAY_NAMES[i] + ', ' + (w.modes[i] || state.dayAnchors[i].mode) + ' (' + dd.energy + '/5)';
+          }
+        });
+        var moves = asArray(w.lockedMoves).filter(Boolean).length;
+        var total = moves + skin + screen + noSpend;
+        var wSpont = asArray(state.spontaneousWorkouts).filter(function (sp) { return wDates.indexOf(sp.date) !== -1; });
+        var wSpontMin = wSpont.reduce(function (s, x) { return s + (Number(x.minutes) || 0); }, 0);
+        var fatigueImpulses = asArray(state.waitlist).filter(function (wl) {
+          return wl.reason === 'Ilta ja väsymys' && wDates.indexOf(wl.date) !== -1;
+        }).length;
+        var rTab = state.reviewTab === 'su' ? 'su' : 'pe';
+        var rev = rTab === 'pe' ? asObject(w.fridayReview) : asObject(w.sundayReview);
+        var curPhase = CYCLE_PHASES.find(function (p) { return p.id === state.activeCyclePhase; }) || CYCLE_PHASES[0];
+
+        return '<div class="stack">'
+          + '<div class="card flex-between" style="padding:10px 14px;">'
+          + '<button type="button" class="btn btn-sm" data-action="shift-date" data-value="-7">←</button>'
+          + '<span class="small tabular" style="font-weight:600;color:var(--prussian);">' + esc(wkKey) + ' · ' + fmtShortFi(wDates[0]) + '–' + fmtShortFi(wDates[6]) + '</span>'
+          + '<button type="button" class="btn btn-sm" data-action="shift-date" data-value="7">→</button></div>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">Viikon yhteenveto</h2>'
+          + '<div class="grid-3">'
+          + '<div class="stat-card"><div class="stat-val tabular">' + total + ' / 22</div><div class="small muted">rutiinimerkintää</div></div>'
+          + '<div class="stat-card"><div class="stat-val tabular">' + wSpont.length + ' kpl</div><div class="small muted">spontaani (' + wSpontMin + ' min)</div></div>'
+          + '<div class="stat-card"><div class="stat-val tabular">' + moves + ' / 3</div><div class="small muted">lukitut liikkeet</div></div>'
+          + '</div>'
+          + (wSpont.length ? '<div class="chip-wrap">' + wSpont.map(function (sp) {
+              return '<span class="badge badge-oma">' + esc(sp.type) + (sp.minutes ? ' · ' + sp.minutes + ' min' : '')
+                + ' <button type="button" style="border:0;background:transparent;padding:0 2px;color:var(--muted);" data-action="del-spont" data-id="' + esc(sp.id) + '" aria-label="Poista">✕</button></span>';
+            }).join('') + '</div>' : '')
+          + '<div class="card card-soft" style="padding:12px;box-shadow:none;">'
+          + '<div class="flex-between small" style="margin-bottom:6px;"><strong>Viikon energia</strong><span class="muted">Matalin energia: <strong style="color:var(--prussian);">' + esc(lowInfo) + '</strong></span></div>'
+          + '<div class="bar-chart-7">'
+          + wDates.map(function (ds, i) {
+              var v = asObject(state.days[ds]).energy || 0;
+              return '<div class="bar-col"><span class="small tabular" style="font-size:10px;font-weight:600;">' + (v || '–') + '</span>'
+                + '<div class="bar-track">' + (v ? '<div class="bar-fill' + (v <= 2 ? ' low' : '') + '" style="height:' + (v * 20) + '%;"></div>' : '') + '</div>'
+                + '<span class="small muted" style="font-size:10px;">' + DAY_SHORT[i] + '</span></div>';
+            }).join('')
+          + '</div></div>'
+          + '<div class="flex-row"><span class="small muted">Viikon fiilis:</span>'
+          + MOOD_OPTIONS.map(function (mo) {
+              return '<button type="button" class="pill-toggle' + (w.mood === mo ? ' on-prussian' : '') + '" style="min-height:30px;padding:4px 10px;font-size:11.5px;" data-action="set-mood" data-id="' + ws + '" data-value="' + esc(mo) + '">' + esc(mo) + '</button>';
+            }).join('')
+          + '</div></section>'
+
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">3 viikon vaihtelujakso</h2><div class="seg-tabs">'
+          + CYCLE_PHASES.map(function (ph) {
+              return '<button type="button" class="seg-tab' + (state.activeCyclePhase === ph.id ? ' active' : '') + '" data-action="set-cycle" data-value="' + ph.id + '">' + ph.label + '</button>';
+            }).join('')
+          + '</div></div><p class="small muted"><strong>' + curPhase.label + ' — ' + curPhase.title + ':</strong> ' + curPhase.desc + '</p></section>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">Päiväankkurit</h2>'
+          + state.dayAnchors.map(function (a, i) {
+              var ao = asObject(a);
+              var md = w.modes[i] || ao.mode;
+              return '<div class="routine-row"><div class="routine-head"><strong>' + esc(ao.day) + ' <span class="muted tabular" style="font-weight:400;">' + fmtShortFi(wDates[i]) + '</span></strong>'
+                + '<button type="button" class="' + modeBadgeClass(md) + '" data-action="cycle-mode" data-id="' + ws + '" data-value="' + i + '">' + esc(md) + ' ↻</button></div>'
+                + '<textarea rows="1" class="textarea auto-grow wrap-clean" data-input="day-anchor" data-id="' + i + '">' + esc(ao.focus || '') + '</textarea></div>';
+            }).join('')
+          + '</section>'
+
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">Katsaus</h2><div class="seg-tabs">'
+          + '<button type="button" class="seg-tab' + (rTab === 'pe' ? ' active' : '') + '" data-action="set-tab" data-id="reviewTab" data-value="pe">Perjantai</button>'
+          + '<button type="button" class="seg-tab' + (rTab === 'su' ? ' active' : '') + '" data-action="set-tab" data-id="reviewTab" data-value="su">Sunnuntai</button>'
+          + '</div></div>'
+          + '<form data-form="save-review" data-id="' + ws + '" data-value="' + rTab + '" class="stack-sm">'
+          + '<label class="field-label">1. ' + (rTab === 'pe' ? 'Mikä sujui hyvin?' : 'Viikon onnistumiset') + '</label>'
+          + '<textarea rows="2" class="textarea auto-grow wrap-clean" id="revQ1">' + esc(rev.q1 || '') + '</textarea>'
+          + '<label class="field-label">2. ' + (rTab === 'pe' ? 'Väsymys tai ostoimpulssit' : 'Ensi viikon lepo') + '</label>'
+          + '<textarea rows="2" class="textarea auto-grow wrap-clean" id="revQ2">' + esc(rev.q2 || '') + '</textarea>'
+          + '<label class="field-label">3. Pieni hyvinvointiteko</label>'
+          + '<textarea rows="2" class="textarea auto-grow wrap-clean" id="revQ3">' + esc(rev.q3 || '') + '</textarea>'
+          + (rTab === 'pe' ? '<p class="small muted">Ostoimpulsseja väsymyksen aikana tällä viikolla: <strong style="color:var(--prussian);" class="tabular">' + fatigueImpulses + '</strong></p>' : '')
+          + '<div><button type="submit" class="btn btn-primary">Tallenna katsaus</button></div></form></section></div>';
+      }
+
+      function renderRytmiKuukausi() {
+        return '<div class="grid-3">'
+          + asArray(state.months).map(function (m, i) {
+              var mo = asObject(m);
+              return '<section class="card stack-sm">'
+                + '<div class="flex-between"><h2 class="card-title">' + esc(mo.name) + '</h2>'
+                + '<button type="button" class="pill-toggle' + (mo.done ? ' on' : '') + '" style="min-height:30px;padding:4px 10px;font-size:11.5px;" data-action="toggle-month-done" data-id="' + i + '">' + (mo.done ? 'Tehty ✓' : 'Merkitse') + '</button></div>'
+                + '<strong class="small wrap-clean" style="color:var(--prussian);">' + esc(mo.title) + '</strong>'
+                + '<p class="small muted wrap-clean">' + esc(mo.desc || '') + '</p>'
+                + '<textarea rows="1" class="textarea auto-grow wrap-clean" placeholder="Muistiinpanot..." data-input="month-note" data-id="' + i + '">' + esc(mo.note || '') + '</textarea>'
+                + '</section>';
+            }).join('')
+          + '</div>';
+      }
+
+      // ============================================================
+      // 7. KEHO (TREENIT + RAVINTO JA LABRAT)
+      // ============================================================
+      function renderKeho() {
+        var sub = state.kehoTab === 'ravinto' ? 'ravinto' : 'treenit';
+        return '<div class="stack">'
+          + '<div class="flex-between"><div><div class="eyebrow">Liike, ravinto ja palautuminen</div><h1 class="page-title">Keho</h1></div>'
+          + '<div class="seg-tabs">'
+          + '<button type="button" class="seg-tab' + (sub === 'treenit' ? ' active' : '') + '" data-action="set-tab" data-id="kehoTab" data-value="treenit">Treenit</button>'
+          + '<button type="button" class="seg-tab' + (sub === 'ravinto' ? ' active' : '') + '" data-action="set-tab" data-id="kehoTab" data-value="ravinto">Ravinto ja labrat</button>'
+          + '</div></div>'
+          + (sub === 'treenit' ? renderKehoTreenit() : renderKehoRavinto())
+          + '</div>';
+      }
+
+      function renderKehoTreenit() {
+        var ws = getWeekStart(state.selectedDate);
+        var wDates = getWeekDates(ws);
+        var wSpont = asArray(state.spontaneousWorkouts).filter(function (sp) { return wDates.indexOf(sp.date) !== -1; });
+        var html = '<div class="stack"><div class="flex-row">'
+          + '<button type="button" class="btn btn-sage" data-action="open-modal" data-value="spontaneous">+ Lisää spontaani liike</button>'
+          + '<button type="button" class="btn btn-porcelain" data-action="open-modal" data-value="timer">Taukoajastin</button></div>';
+
+        WORKOUT_PROGRAMS.forEach(function (prog) {
+          html += '<section class="card stack-sm"><div><h2 class="card-title wrap-clean">' + esc(prog.title) + '</h2><p class="small muted wrap-clean">' + esc(prog.subtitle) + '</p></div>'
+            + prog.items.map(function (ex) {
+                var ch = state.workoutChoices[ex.id] || 'A';
+                var done = Boolean(state.workoutDone[ex.id]);
+                // Pakollinen 3-rivinen mobiiliystävällinen rakenne
+                return '<div class="exercise-item' + (done ? ' done' : '') + '">'
+                  + '<div class="exercise-head">' + esc(ex.label) + '</div>'
+                  + '<div class="exercise-controls">'
+                  + '<button type="button" class="exercise-check' + (done ? ' on' : '') + '" data-action="toggle-ex-done" data-id="' + ex.id + '" aria-label="Merkitse tehdyksi">' + (done ? '✓' : '') + '</button>'
+                  + '<span class="exercise-sets tabular">' + esc(ex.sets) + '</span>'
+                  + '<button type="button" class="btn btn-sm' + (ch === 'A' ? ' btn-primary' : '') + '" data-action="set-ex-choice" data-id="' + ex.id + '" data-value="A">A (koti)</button>'
+                  + '<button type="button" class="btn btn-sm' + (ch === 'B' ? ' btn-primary' : '') + '" data-action="set-ex-choice" data-id="' + ex.id + '" data-value="B">B (sali)</button>'
+                  + '</div>'
+                  + '<p class="exercise-desc">' + esc(ch === 'A' ? ex.a : ex.b) + '</p>'
+                  + '</div>';
+              }).join('')
+            + '</section>';
+        });
+
+        html += '<section class="card stack-sm"><h2 class="card-title">Viikon spontaanit liikkeet</h2>'
+          + (wSpont.length === 0 ? '<p class="small muted">Ei vielä spontaaneja liikkeitä tällä viikolla.</p>' : wSpont.map(function (sp) {
+              return '<div class="list-row"><span><strong>' + esc(sp.type) + '</strong> · <span class="muted tabular">' + fmtShortFi(sp.date) + (sp.minutes ? ' · ' + sp.minutes + ' min' : '') + '</span></span>'
+                + '<button type="button" class="btn-close" data-action="del-spont" data-id="' + esc(sp.id) + '" aria-label="Poista">✕</button></div>';
+            }).join(''))
+          + '</section></div>';
+        return html;
+      }
+
+      function renderKehoRavinto() {
+        var ws = getWeekStart(state.selectedDate);
+        var w = getWeek(ws);
+        var fish = Number(w.fishCount) || 0;
+        return '<div class="grid-3">'
+          + '<section class="card stack-sm"><span class="badge badge-oma" style="align-self:flex-start;">Folaatti &amp; suolisto</span>'
+          + '<h2 class="card-title">Vatsaystävällinen perusta</h2>'
+          + '<ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">'
+          + '<li>Low-FODMAP-ystävällinen arki</li><li>Vihreä tee aamulla</li><li>Lempeä, säännöllinen ateriarytmi</li><li>Vältä sipulia, valkosipulia, papuja ja kaalia</li></ul></section>'
+          + '<section class="card stack-sm"><span class="badge badge-eta" style="align-self:flex-start;">Hyvä kolesteroli (HDL)</span>'
+          + '<h2 class="card-title">Viikon kalalaskuri (' + fish + ' / 3)</h2>'
+          + '<div class="flex-row">'
+          + [1, 2, 3].map(function (n) {
+              return '<button type="button" class="day-pill' + (fish >= n ? ' on-slate' : '') + '" style="width:42px;height:42px;" data-action="set-fish" data-id="' + ws + '" data-value="' + (fish === n ? n - 1 : n) + '">' + n + '</button>';
+            }).join('')
+          + '</div><p class="small muted">Tavoite: rasvaista kalaa tai hyviä pehmeitä rasvoja 3 krt/vko.</p></section>'
+          + '<section class="card stack-sm"><span class="badge badge-lahi" style="align-self:flex-start;">Painonhallinta &amp; hermosto</span>'
+          + '<h2 class="card-title">Lempeä muistilista</h2>'
+          + '<ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">'
+          + '<li>Riittävä uni ja iltarauha</li><li>Kevyt arkikävely</li><li>Vesi ja tauot työpäivässä</li></ul></section></div>';
+      }
+
+      // ============================================================
+      // 8. RAHA
+      // ============================================================
+      function renderRaha() {
+        var stats = computeYearlyStats();
+        var goal = Number(state.savingsTarget) || 0;
+        var pct = goal > 0 ? Math.min(100, Math.round((stats.totalSaved / goal) * 100)) : 0;
+        var funSpent = asArray(state.funMoneyHistory).reduce(function (s, x) { return s + (Number(x) || 0); }, 0);
+        var funBudget = Number(state.funMoneyBudget) || 0;
+        var funLeft = Math.max(0, funBudget - funSpent);
+        var funPct = funBudget > 0 ? Math.min(100, Math.round((funSpent / funBudget) * 100)) : 0;
+
+        var curM = todayStr().slice(0, 7);
+        var rc = {};
+        asArray(state.waitlist).forEach(function (w) {
+          if (String(w.date || '').indexOf(curM) === 0) rc[w.reason] = (rc[w.reason] || 0) + 1;
+        });
+        var reasonSum = Object.keys(rc).map(function (k) { return k + ' ' + rc[k]; }).join(' · ') || 'Ei kirjattuja syitä tässä kuussa';
+
+        return '<div class="stack">'
+          + '<div class="flex-between"><div><div class="eyebrow">Low-buy &amp; budjetti 2027</div><h1 class="page-title">Raha</h1></div>'
+          + '<div class="flex-row"><button type="button" class="btn btn-porcelain" data-action="open-modal" data-value="waitlist">+ Odotuslista</button>'
+          + '<button type="button" class="btn btn-primary" data-action="open-modal" data-value="saving">+ Kirjaa säästö</button></div></div>'
+
+          + '<div class="grid-2">'
+          + '<section class="card stack-sm"><h2 class="card-title">Kevät 2027 budjetti</h2>'
+          + '<div class="small">Tulot: <strong>1 345 €/kk</strong> (opintolaina 850 € jaettu 4 250 € nostosta + opintotuki 495 €)</div>'
+          + '<div class="small">Pakolliset ilman sähköä: <strong>759 €/kk</strong> (vuokra 460 €, yht. tili 150 €, psykoterapia 85 €, bussi 54 €, puhelin 10 €)</div>'
+          + '<div class="small">Sähkö (energia): <strong>~480 €</strong> keväälle (puoliso hoitaa siirron &amp; veron)</div>'
+          + '<div class="small">Säästösuunnitelma: piilosäästö <strong>200 €/kk</strong>, Danske <strong>150 € → maaliskuussa 255 €/kk</strong>, ASP <strong>50 €/kk</strong>, Nordnet <strong>15 € → maaliskuussa 50 €/kk</strong></div>'
+          + '<p class="small muted">Muista tammikuussa 3 400 € siirto elämiskassaan (automaatti 850 €/kk helmi–toukokuulle) ja nosto maaliskuun alussa.</p></section>'
+
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">Säästömittari</h2>'
+          + '<div class="flex-row"><span class="small muted">Tavoite (€)</span><input type="number" min="0" step="100" class="input tabular" style="width:94px;padding:5px 8px;" value="' + goal + '" data-change="savings-target" /></div></div>'
+          + '<div class="font-serif tabular nowrap" style="font-size:28px;font-weight:600;color:var(--prussian);">' + fmtEuro(stats.totalSaved) + ' <span class="small muted" style="font-family:var(--font-sans);font-weight:400;">/ ' + fmtEuro(goal) + ' (' + pct + ' %)</span></div>'
+          + '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>'
+          + '<div class="small muted">Oma raha: <strong class="nowrap" style="color:var(--sage);">' + fmtEuro(stats.omaSaved) + '</strong> · Opintolaina: <strong class="nowrap" style="color:var(--prussian);">' + fmtEuro(stats.lainaSaved) + '</strong></div>'
+          + '</section></div>'
+
+          + '<div class="grid-2">'
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">Fun money -purkki</h2>'
+          + '<div class="flex-row"><span class="small muted">Budjetti (€)</span><input type="number" min="0" step="5" class="input tabular" style="width:74px;padding:5px 8px;" value="' + funBudget + '" data-change="fun-budget" /></div></div>'
+          + '<div class="small">Jäljellä <strong class="nowrap tabular">' + fmtEuro(funLeft) + '</strong> / ' + fmtEuro(funBudget) + '</div>'
+          + '<div class="progress-track"><div class="progress-fill" style="width:' + funPct + '%;background:var(--beige);"></div></div>'
+          + '<div class="flex-row">'
+          + '<button type="button" class="btn btn-slate btn-sm" data-action="fun-add" data-value="5">Käytin 5 €</button>'
+          + '<button type="button" class="btn btn-slate btn-sm" data-action="fun-add" data-value="10">Käytin 10 €</button>'
+          + '<button type="button" class="btn btn-sm" data-action="fun-undo"' + (state.funMoneyHistory.length === 0 ? ' disabled' : '') + '>Peru viimeisin kirjaus</button>'
+          + '</div>'
+          + '<form data-form="fun-custom" style="display:flex;gap:8px;"><input id="funCustomInput" type="number" min="1" class="input tabular" placeholder="Oma summa (€)" /><button type="submit" class="btn btn-porcelain btn-sm">Lisää</button></form>'
+          + '</section>'
+
+          + '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">Vältetyt ostokset ja mikrosäästöt</h2><span class="badge badge-oma tabular nowrap">' + fmtEuro(stats.avoidedTotal) + '</span></div>'
+          + '<p class="small muted">Erillään pääsäästöpalkista.</p>'
+          + (state.avoidedLog.length === 0 ? '<p class="small muted">Ei vielä kirjattuja vältettyjä ostoksia.</p>' : state.avoidedLog.slice(0, 6).map(function (a) {
+              return '<div class="list-row"><span class="wrap-clean">' + esc(a.title) + '</span><strong class="tabular nowrap">' + fmtEuro(a.amount) + '</strong></div>';
+            }).join(''))
+          + '</section></div>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">30 päivän odotuslista</h2>'
+          + (state.waitlist.length === 0 ? '<p class="small muted">Odotuslista on tyhjä.</p>' : state.waitlist.map(function (w) {
+              var left = daysLeft30(w.date);
+              return '<div class="list-row" style="flex-wrap:wrap;">'
+                + '<div class="wrap-clean" style="flex:1;min-width:150px;"><strong>' + esc(w.title) + '</strong><div class="small muted">' + esc(w.reason) + ' · ' + fmtFullFi(w.date) + ' · ' + (left > 0 ? left + ' pv jäljellä' : '30 pv täynnä') + '</div></div>'
+                + '<div class="flex-row"><strong class="tabular nowrap">' + fmtEuro(w.amount) + '</strong>'
+                + '<button type="button" class="btn btn-sage btn-sm" data-action="waitlist-skip" data-id="' + esc(w.id) + '">Jätin ostamatta</button>'
+                + '<button type="button" class="btn btn-sm" data-action="waitlist-del" data-id="' + esc(w.id) + '">Ostin</button>'
+                + '<button type="button" class="btn-close" data-action="waitlist-del" data-id="' + esc(w.id) + '">Poista</button></div></div>';
+            }).join(''))
+          + '<p class="small muted" style="border-top:1px solid var(--border-soft);padding-top:8px;"><strong>Tämän kuun syyt:</strong> ' + esc(reasonSum) + '</p></section>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">Säästöloki</h2>'
+          + (state.savingsLedger.length === 0 ? '<p class="small muted">Ei vielä kirjattuja säästöjä.</p>' : state.savingsLedger.map(function (sv) {
+              return '<div class="list-row"><div class="wrap-clean"><strong>' + esc(sv.note || sv.category) + '</strong><div class="small muted">' + fmtFullFi(sv.date) + ' · ' + esc(sv.category) + ' · ' + esc(sv.source) + '</div></div>'
+                + '<div class="flex-row"><strong class="tabular nowrap">' + fmtEuro(sv.amount) + '</strong><button type="button" class="btn-close" data-action="del-saving" data-id="' + esc(sv.id) + '" aria-label="Poista">✕</button></div></div>';
+            }).join(''))
+          + '</section></div>';
+      }
+
+      // ============================================================
+      // 9. GLOW (JA VUOSI 2027)
+      // ============================================================
+      function renderSectionLukuhylly() {
+        var books = asArray(state.bookshelf);
+        var readCount = books.filter(function (b) { return asObject(b).status === 'Luettu'; }).length;
+        var target = Number(state.booksTarget) || 0;
+        return '<section class="card stack-sm">'
+          + '<div class="flex-between"><h2 class="card-title">Lukuhylly <span class="badge tabular">' + readCount + ' / ' + target + ' luettu</span></h2>'
+          + '<div class="flex-row"><span class="small muted">Vuositavoite</span>'
+          + '<input type="number" min="0" step="1" class="input tabular" style="width:72px;padding:5px 8px;" value="' + target + '" data-change="books-target" /></div></div>'
+          + '<form data-form="add-book" class="grid-3" style="align-items:end;">'
+          + '<div><label class="field-label">Kirjan nimi</label><input id="bkTitle" type="text" class="input" required placeholder="esim. Atomic Habits" /></div>'
+          + '<div><label class="field-label">Kirjailija</label><input id="bkAuthor" type="text" class="input" placeholder="Valinnainen..." /></div>'
+          + '<div style="display:flex;gap:8px;align-items:end;"><div style="flex:1;"><label class="field-label">Tila</label><select id="bkStatus" class="select"><option value="Kesken">Kesken</option><option value="Luettu">Luettu</option></select></div>'
+          + '<button type="submit" class="btn btn-primary btn-sm">Lisää</button></div></form>'
+          + (books.length === 0 ? '<p class="small muted">Lukuhylly on vielä tyhjä.</p>' : books.map(function (b, idx) {
+              var bo = asObject(b);
+              var isRead = bo.status === 'Luettu';
+              return '<div class="list-row"><div class="wrap-clean"><strong>' + esc(bo.title) + '</strong>' + (bo.author ? '<div class="small muted">' + esc(bo.author) + '</div>' : '') + '</div>'
+                + '<div class="flex-row"><button type="button" class="badge ' + (isRead ? 'badge-oma' : 'badge-eta') + '" data-action="toggle-book" data-id="' + idx + '">' + esc(bo.status) + ' ↻</button>'
+                + '<button type="button" class="btn-close" data-action="del-book" data-id="' + idx + '" aria-label="Poista">✕</button></div></div>';
+            }).join(''))
+          + '</section>';
+      }
+
+      function renderSectionIdeapankki() {
+        var ideas = asArray(state.passiveIdeas);
+        return '<section class="card stack-sm"><h2 class="card-title">Ideapankki</h2>'
+          + '<div><label class="field-label" for="passiveMain">Ensimmäinen minituoteidea</label>'
+          + '<textarea id="passiveMain" rows="2" class="textarea auto-grow wrap-clean" placeholder="Esim. kevyt pohja tai opas ilman kiirettä..." data-input="passive-main">' + esc(state.passiveIdeaMain || '') + '</textarea></div>'
+          + '<form data-form="add-idea" style="display:flex;gap:8px;"><input id="piInput" type="text" class="input" placeholder="Lisää nopea idea..." /><button type="submit" class="btn btn-primary btn-sm">Lisää</button></form>'
+          + (ideas.length === 0 ? '<p class="small muted">Ei vielä muita ideoita.</p>' : ideas.map(function (pi, idx) {
+              var o = asObject(pi);
+              return '<div class="list-row"><span class="wrap-clean">' + esc(o.text) + '</span>'
+                + '<button type="button" class="btn-close" data-action="del-idea" data-id="' + idx + '" aria-label="Poista">✕</button></div>';
+            }).join(''))
+          + '</section>';
+      }
+
+      function renderGlow() {
+        var stats = computeYearlyStats();
+        var sel = state.selectedDate;
+        var ws = getWeekStart(sel);
+        var w = getWeek(ws);
+        var skinToday = Boolean(asObject(state.days[sel]).skin);
+        var q = state.selectedQuarter || 'Q1';
+        return '<div class="stack">'
+          + '<div><div class="eyebrow">Vuosi 2027, ihonhoito ja luovat ideat</div><h1 class="page-title">Glow</h1></div>'
+          + '<section class="grid-3">'
+          + '<div class="card"><div class="eyebrow">Säästöt 2027</div><div class="stat-val tabular nowrap">' + fmtEuro(stats.totalSaved) + '</div><div class="small muted">tavoite ' + fmtEuro(state.savingsTarget) + '</div></div>'
+          + '<div class="card"><div class="eyebrow">Luetut kirjat</div><div class="stat-val tabular">' + stats.booksRead + ' / ' + state.booksTarget + '</div></div>'
+          + '<div class="card"><div class="eyebrow">Liikuntaviikot</div><div class="stat-val tabular">' + stats.moveWeeks + ' / 52</div></div>'
+          + '</section>'
+
+          + '<section class="card stack-sm"><div class="flex-between"><h2 class="card-title">Mikä lähestyi 4–6 tunnin työpäivää tällä neljänneksellä?</h2>'
+          + '<div class="seg-tabs">' + ['Q1', 'Q2', 'Q3', 'Q4'].map(function (qq) {
+              return '<button type="button" class="seg-tab' + (q === qq ? ' active' : '') + '" data-action="set-quarter" data-value="' + qq + '">' + qq + '</button>';
+            }).join('') + '</div></div>'
+          + '<textarea rows="2" class="textarea auto-grow wrap-clean" placeholder="' + q + '-neljänneksen havainnot..." data-input="quarter-review" data-id="' + q + '">' + esc(state.quarterlyReviews[q] || '') + '</textarea></section>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">Ihonhoito &amp; hiukset</h2>'
+          + '<div class="card card-soft flex-between" style="padding:10px 12px;box-shadow:none;"><span class="small">Iltaihonhoito tänään</span><span class="badge ' + (skinToday ? 'badge-oma' : 'badge-lepo') + '">' + (skinToday ? 'Tehty' : 'Ei vielä') + '</span></div>'
+          + '<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">'
+          + '<input type="checkbox"' + (w.hairOil ? ' checked' : '') + ' data-change="hair-oil" data-id="' + ws + '" style="width:16px;height:16px;accent-color:#5B7C99;"/>'
+          + '<span>Hiusten öljyhoito (viikkoruksi, nollautuu maanantaisin)</span></label></section>'
+
+          + renderSectionLukuhylly()
+          + renderSectionIdeapankki()
+          + '</div>';
+      }
+
+      // ============================================================
+      // 10. ASETUKSET
+      // ============================================================
+      var confirmResetOpen = false;
+      function renderAsetukset() {
+        var lastSaved = state.lastSavedISO ? new Date(state.lastSavedISO).toLocaleString('fi-FI') : 'Ei vielä';
+        return '<div class="stack">'
+          + '<div><div class="eyebrow">Varmuuskopiot ja offline-asennus</div><h1 class="page-title">Asetukset</h1></div>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">Varmuuskopiointi</h2>'
+          + '<div class="flex-row">'
+          + '<button type="button" class="btn btn-primary" data-action="export-backup">Vie varmuuskopio (.json)</button>'
+          + '<button type="button" class="btn btn-porcelain" data-action="trigger-import">Tuo varmuuskopio (.json)</button>'
+          + '</div><p class="small muted">Viimeisin tallennus: ' + esc(lastSaved) + ' (' + (usingMemoryOnly ? 'muisti' : 'localStorage') + ')</p></section>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">PWA-tiedostot offline-asennukseen</h2>'
+          + '<div class="flex-row" style="align-items:center;">' + renderPeonySvg(54) + '<span class="small muted">Laita ladatut tiedostot samaan kansioon <code>index.html</code>:n viereen.</span></div>'
+          + '<div class="flex-row">'
+          + '<button type="button" class="btn btn-sm" data-action="dl-pwa" data-value="manifest">manifest.json</button>'
+          + '<button type="button" class="btn btn-sm" data-action="dl-pwa" data-value="sw">sw.js</button>'
+          + '<button type="button" class="btn btn-sm" data-action="dl-pwa" data-value="icon192">icon-192.png</button>'
+          + '<button type="button" class="btn btn-sm" data-action="dl-pwa" data-value="icon512">icon-512.png</button>'
+          + '</div></section>'
+
+          + '<section class="card stack-sm"><h2 class="card-title">Palauta oletusasetukset</h2>'
+          + (confirmResetOpen
+            ? '<p class="small" style="color:var(--danger);">Oletko varma? Kaikki paikalliset tiedot tyhjennetään.</p><div class="flex-row"><button type="button" class="btn btn-danger btn-sm" data-action="reset-confirm">Kyllä, tyhjennä kaikki</button><button type="button" class="btn btn-sm" data-action="reset-cancel">Peruuta</button></div>'
+            : '<div><button type="button" class="btn btn-danger btn-sm" data-action="reset-ask">Tyhjennä ja palauta oletukset</button></div>')
+          + '</section></div>';
+      }
+
+      // ============================================================
+      // 11. MODAALIT
+      // ============================================================
+      var activeModal = null;
+      var timerTotal = 300;
+      var timerRem = 300;
+      var timerInt = null;
+
+      function stopTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+      function fmtTimer(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+      function updateTimerDOM() {
+        var d = document.getElementById('timerDisplay');
+        var b = document.getElementById('timerToggleBtn');
+        if (d) d.textContent = fmtTimer(timerRem);
+        if (b) b.textContent = timerInt ? 'Tauko' : 'Käynnistä';
+      }
+
+      function openModal(name, extra) { activeModal = { name: name, extra: extra || null }; renderModal(); }
+      function closeModal() {
+        if (activeModal && activeModal.name === 'timer') stopTimer();
+        activeModal = null;
+        var r = document.getElementById('modalRoot');
+        if (r) r.innerHTML = '';
+      }
+      function renderModal() {
+        var r = document.getElementById('modalRoot');
+        if (!r || !activeModal) { if (r) r.innerHTML = ''; return; }
+        var n = activeModal.name, html = '';
+        if (n === 'timer') {
+          html = '<div class="stack-sm" style="text-align:center;">'
+            + '<div class="flex-between"><h3 class="card-title">Tauko- &amp; trampoliiniajastin</h3><button type="button" class="btn-close" data-action="close-modal">✕</button></div>'
+            + '<div class="flex-row" style="justify-content:center;">' + [2, 5, 10].map(function (m) {
+                return '<button type="button" class="btn btn-sm' + (timerTotal === m * 60 ? ' btn-primary' : '') + '" data-action="timer-preset" data-value="' + m + '">' + m + ' min</button>';
+              }).join('') + '</div>'
+            + '<div id="timerDisplay" class="font-serif tabular" style="font-size:44px;font-weight:600;color:var(--prussian);padding:8px 0;">' + fmtTimer(timerRem) + '</div>'
+            + '<div class="flex-row" style="justify-content:center;">'
+            + '<button type="button" id="timerToggleBtn" class="btn btn-primary" data-action="timer-toggle">' + (timerInt ? 'Tauko' : 'Käynnistä') + '</button>'
+            + '<button type="button" class="btn" data-action="timer-reset">Nollaa</button></div></div>';
+        } else if (n === 'spontaneous') {
+          var selT = (activeModal.extra && activeModal.extra.type) || SPONTANEOUS_TYPES[0];
+          html = '<div class="stack-sm"><div class="flex-between"><h3 class="card-title">Lisää spontaani liike</h3><button type="button" class="btn-close" data-action="close-modal">✕</button></div>'
+            + '<form data-form="add-spont" class="stack-sm"><div class="chip-wrap">'
+            + SPONTANEOUS_TYPES.map(function (t) { return '<button type="button" class="btn btn-sm' + (selT === t ? ' btn-primary' : '') + '" data-action="pick-spont" data-value="' + esc(t) + '">' + esc(t) + '</button>'; }).join('')
+            + '</div>'
+            + (selT === 'Muu' ? '<input id="spCustom" type="text" class="input" placeholder="Kirjoita laji..." />' : '')
+            + '<div class="grid-2"><div><label class="field-label">Kesto (min)</label><input id="spMin" type="number" min="1" class="input tabular" placeholder="esim. 25" /></div>'
+            + '<div><label class="field-label">Päivä</label><input id="spDate" type="date" class="input" value="' + state.selectedDate + '" required /></div></div>'
+            + '<div class="flex-row" style="justify-content:flex-end;"><button type="button" class="btn" data-action="close-modal">Peruuta</button><button type="submit" class="btn btn-primary">Tallenna</button></div></form></div>';
+        } else if (n === 'saving') {
+          html = '<div class="stack-sm"><div class="flex-between"><h3 class="card-title">Kirjaa säästö</h3><button type="button" class="btn-close" data-action="close-modal">✕</button></div>'
+            + '<form data-form="add-saving" class="stack-sm">'
+            + '<div class="grid-2"><div><label class="field-label">Kategoria</label><select id="svCat" class="select"><option value="Kuukausisäästö">Kuukausisäästö</option><option value="Sijoitus">Sijoitus</option></select></div>'
+            + '<div><label class="field-label">Rahan lähde</label><select id="svSrc" class="select"><option value="Oma">Oma</option><option value="Laina">Laina</option></select></div></div>'
+            + '<div class="grid-2"><div><label class="field-label">Summa (€)</label><input id="svAmt" type="number" min="1" class="input tabular" required placeholder="150" /></div>'
+            + '<div><label class="field-label">Päivä</label><input id="svDate" type="date" class="input" value="' + state.selectedDate + '" required /></div></div>'
+            + '<div><label class="field-label">Selite</label><input id="svNote" type="text" class="input" required placeholder="esim. Danske Sadonkorjuutili" /></div>'
+            + '<div class="flex-row" style="justify-content:flex-end;"><button type="button" class="btn" data-action="close-modal">Peruuta</button><button type="submit" class="btn btn-primary">Tallenna</button></div></form></div>';
+        } else if (n === 'waitlist') {
+          html = '<div class="stack-sm"><div class="flex-between"><h3 class="card-title">30 päivän odotuslista</h3><button type="button" class="btn-close" data-action="close-modal">✕</button></div>'
+            + '<form data-form="add-waitlist" class="stack-sm">'
+            + '<div><label class="field-label">Tuote / asia</label><input id="wlTitle" type="text" class="input" required placeholder="esim. Tuoksukynttilä" /></div>'
+            + '<div class="grid-2"><div><label class="field-label">Hinta (€)</label><input id="wlAmt" type="number" min="1" class="input tabular" required placeholder="30" /></div>'
+            + '<div><label class="field-label">Päivä</label><input id="wlDate" type="date" class="input" value="' + state.selectedDate + '" required /></div></div>'
+            + '<div><label class="field-label">Syy</label><select id="wlReason" class="select">' + WAITLIST_REASONS.map(function (rr) { return '<option value="' + esc(rr) + '">' + esc(rr) + '</option>'; }).join('') + '</select></div>'
+            + '<div class="flex-row" style="justify-content:flex-end;"><button type="button" class="btn" data-action="close-modal">Peruuta</button><button type="submit" class="btn btn-primary">Lisää</button></div></form></div>';
+        }
+        r.innerHTML = '<div class="modal-backdrop" data-action="backdrop-close"><div class="modal-box">' + html + '</div></div>';
+      }
+
+      // ============================================================
+      // 12. PWA-LATAUKSET (VAIN KLIKATAESSA)
+      // ============================================================
+      function downloadTextFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function downloadPeonyPng(size, filename) {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          var s = size / 120;
+          ctx.fillStyle = '#F7F4EE';
+          ctx.fillRect(0, 0, size, size);
+          ctx.save();
+          ctx.scale(s, s);
+          ctx.strokeStyle = '#1F354D';
+          ctx.lineWidth = 2.7;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (typeof Path2D !== 'undefined') {
+            ctx.stroke(new Path2D(PEONY_PATH_1));
+            ctx.stroke(new Path2D(PEONY_PATH_2));
+            ctx.stroke(new Path2D(PEONY_PATH_3));
+            ctx.stroke(new Path2D(PEONY_PATH_4));
+          }
+          ctx.restore();
+          canvas.toBlob(function (blob) {
+            if (!blob) return;
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a'); a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast(filename + ' ladattu');
+          }, 'image/png');
+        } catch (e) { showToast('Kuvakkeen luonti epäonnistui', true); }
+      }
+
+      // ============================================================
+      // 13. RENDERÖINTI & KESKITETTY EVENT DELEGATION
+      // ============================================================
+      function render() {
+        var root = document.getElementById('app-main');
+        if (!root) return;
+        if (state.currentView === 'rytmi') root.innerHTML = renderRytmi();
+        else if (state.currentView === 'keho') root.innerHTML = renderKeho();
+        else if (state.currentView === 'raha') root.innerHTML = renderRaha();
+        else if (state.currentView === 'glow') root.innerHTML = renderGlow();
+        else if (state.currentView === 'asetukset') root.innerHTML = renderAsetukset();
+        else root.innerHTML = renderKoti();
+        updateChrome();
+        autoGrowAll();
+      }
+
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!el) return;
+        var a = el.getAttribute('data-action');
+        var id = el.getAttribute('data-id');
+        var val = el.getAttribute('data-value');
+
+        if (a === 'backdrop-close') { if (e.target === el) closeModal(); return; }
+        if (a === 'close-modal') { closeModal(); return; }
+        if (a === 'nav') { state.currentView = val; confirmResetOpen = false; saveState(); render(); window.scrollTo(0, 0); return; }
+        if (a === 'set-tab') { state[id] = val; saveState(); render(); return; }
+        if (a === 'select-date') { state.selectedDate = val; saveState(); render(); return; }
+        if (a === 'shift-date') { var nd = parseDateStr(state.selectedDate); nd.setDate(nd.getDate() + Number(val)); state.selectedDate = toDateStr(nd); saveState(); render(); return; }
+        if (a === 'water-add') { var wd = getDay(id); wd.waterDl = Math.max(0, Math.min(40, Math.round((Number(wd.waterDl) + Number(val)) * 10) / 10)); saveState(); render(); return; }
+        if (a === 'toggle-morning') { var m = getMorning(id); m[val] = !m[val]; saveState(); render(); return; }
+        if (a === 'toggle-day') { var dd = getDay(id); dd[val] = !dd[val]; saveState(); render(); return; }
+        if (a === 'toggle-locked-move') { var lw = getWeek(id); var li = Number(val); lw.lockedMoves[li] = !lw.lockedMoves[li]; saveState(); render(); return; }
+        if (a === 'cycle-mode') { var cw = getWeek(id); var ci = Number(val); cw.modes[ci] = DAY_MODES[(DAY_MODES.indexOf(cw.modes[ci]) + 1) % DAY_MODES.length]; saveState(); render(); return; }
+        if (a === 'set-energy') { var ed = getDay(id); var ev = Number(val); ed.energy = ed.energy === ev ? null : ev; saveState(); render(); return; }
+        if (a === 'set-sleep') { var sd = getDay(id); sd.sleep = sd.sleep === val ? '' : val; saveState(); render(); return; }
+        if (a === 'toggle-prio') { var pw = getWeek(id); var pi = Number(val); pw.priorities[pi].done = !pw.priorities[pi].done; saveState(); render(); return; }
+        if (a === 'del-brain') { state.brainDump = state.brainDump.filter(function (x) { return x.id !== id; }); saveState(); render(); return; }
+        if (a === 'del-spont') { state.spontaneousWorkouts = state.spontaneousWorkouts.filter(function (x) { return x.id !== id; }); saveState('Liike poistettu'); render(); return; }
+        if (a === 'set-mood') { getWeek(id).mood = val; saveState(); render(); return; }
+        if (a === 'set-cycle') { state.activeCyclePhase = val; saveState(); render(); return; }
+        if (a === 'toggle-month-done') { state.months[Number(id)].done = !state.months[Number(id)].done; saveState(); render(); return; }
+        if (a === 'toggle-ex-done') { state.workoutDone[id] = !state.workoutDone[id]; saveState(); render(); return; }
+        if (a === 'set-ex-choice') { state.workoutChoices[id] = val; saveState(); render(); return; }
+        if (a === 'set-fish') { getWeek(id).fishCount = Number(val); saveState(); render(); return; }
+        if (a === 'fun-add') { state.funMoneyHistory.push(Number(val)); saveState('Kirjattu'); render(); return; }
+        if (a === 'fun-undo') { if (state.funMoneyHistory.length) { state.funMoneyHistory.pop(); saveState('Peruttu'); render(); } return; }
+        if (a === 'waitlist-skip') {
+          var wi = state.waitlist.findIndex(function (x) { return x.id === id; });
+          if (wi !== -1) {
+            var it = state.waitlist.splice(wi, 1)[0];
+            state.avoidedLog.unshift({ id: uid('av'), title: it.title, amount: Number(it.amount) || 0, date: todayStr() });
+            saveState('Siirretty vältettyihin!'); render();
+          }
+          return;
+        }
+        if (a === 'waitlist-del') { state.waitlist = state.waitlist.filter(function (x) { return x.id !== id; }); saveState(); render(); return; }
+        if (a === 'del-saving') { state.savingsLedger = state.savingsLedger.filter(function (x) { return x.id !== id; }); saveState(); render(); return; }
+        if (a === 'set-quarter') { state.selectedQuarter = val; saveState(); render(); return; }
+        if (a === 'toggle-book') { var bi = Number(id); state.bookshelf[bi].status = state.bookshelf[bi].status === 'Luettu' ? 'Kesken' : 'Luettu'; saveState(); render(); return; }
+        if (a === 'del-book') { state.bookshelf.splice(Number(id), 1); saveState(); render(); return; }
+        if (a === 'del-idea') { state.passiveIdeas.splice(Number(id), 1); saveState(); render(); return; }
+        if (a === 'open-modal') { if (val === 'timer') { timerTotal = 300; timerRem = 300; } openModal(val); return; }
+        if (a === 'pick-spont') { openModal('spontaneous', { type: val }); return; }
+        if (a === 'timer-preset') { stopTimer(); timerTotal = Number(val) * 60; timerRem = timerTotal; renderModal(); return; }
+        if (a === 'timer-reset') { stopTimer(); timerRem = timerTotal; updateTimerDOM(); return; }
+        if (a === 'timer-toggle') {
+          if (timerInt) { stopTimer(); updateTimerDOM(); }
+          else {
+            if (timerRem <= 0) timerRem = timerTotal;
+            timerInt = setInterval(function () {
+              timerRem--;
+              if (timerRem <= 0) { timerRem = 0; stopTimer(); playChime(); showToast('Tauko valmis'); }
+              updateTimerDOM();
+            }, 1000);
+            updateTimerDOM();
+          }
+          return;
+        }
+        if (a === 'export-backup') { downloadTextFile('studio-katja-2027-' + todayStr() + '.json', JSON.stringify(state, null, 2), 'application/json'); showToast('Varmuuskopio viety'); return; }
+        if (a === 'trigger-import') { var fi = document.getElementById('importFileInput'); if (fi) fi.click(); return; }
+        if (a === 'dl-pwa') {
+          if (val === 'manifest') {
+            downloadTextFile('manifest.json', JSON.stringify({ name: 'Studio Katja', short_name: 'Katja', display: 'standalone', start_url: './index.html', background_color: '#F7F4EE', theme_color: '#F7F4EE', icons: [{ src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, null, 2), 'application/manifest+json');
+            showToast('manifest.json ladattu');
+          } else if (val === 'sw') {
+            downloadTextFile('sw.js', "const CACHE='studio-katja-v8';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'])).catch(()=>{}));});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./index.html'))));});", 'application/javascript');
+            showToast('sw.js ladattu');
+          } else if (val === 'icon192') downloadPeonyPng(192, 'icon-192.png');
+          else if (val === 'icon512') downloadPeonyPng(512, 'icon-512.png');
+          return;
+        }
+        if (a === 'reset-ask') { confirmResetOpen = true; render(); return; }
+        if (a === 'reset-cancel') { confirmResetOpen = false; render(); return; }
+        if (a === 'reset-confirm') { safeClear(); state = createDefaultState(); confirmResetOpen = false; saveState('Oletukset palautettu'); render(); return; }
+      });
+
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (el.classList && el.classList.contains('auto-grow')) autoGrow(el);
+        var inp = el.getAttribute && el.getAttribute('data-input');
+        var id = el.getAttribute && el.getAttribute('data-id');
+        var val = el.getAttribute && el.getAttribute('data-value');
+        if (!inp) return;
+        if (inp === 'day-intention') { getDay(id).intention = el.value; saveState(); }
+        else if (inp === 'week-prio') { getWeek(id).priorities[Number(val)].text = el.value; saveState(); }
+        else if (inp === 'day-anchor') { state.dayAnchors[Number(id)].focus = el.value; saveState(); }
+        else if (inp === 'month-note') { state.months[Number(id)].note = el.value; saveState(); }
+        else if (inp === 'quarter-review') { state.quarterlyReviews[id] = el.value; saveState(); }
+        else if (inp === 'passive-main') { state.passiveIdeaMain = el.value; saveState(); }
+      });
+
+      document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (el.id === 'importFileInput') {
+          var file = el.files && el.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try { state = safeMergeState(JSON.parse(String(ev.target.result || ''))); saveState('Varmuuskopio tuotu!'); render(); }
+            catch (err) { showToast('Virheellinen JSON-tiedosto', true); }
+          };
+          reader.readAsText(file); el.value = ''; return;
+        }
+        var ch = el.getAttribute && el.getAttribute('data-change');
+        if (!ch) return;
+        if (ch === 'savings-target') { state.savingsTarget = Math.max(0, parseInt(el.value, 10) || 0); saveState(); render(); }
+        else if (ch === 'fun-budget') { state.funMoneyBudget = Math.max(0, parseInt(el.value, 10) || 0); saveState(); render(); }
+        else if (ch === 'books-target') { state.booksTarget = Math.max(0, parseInt(el.value, 10) || 0); saveState(); render(); }
+        else if (ch === 'hair-oil') { getWeek(el.getAttribute('data-id')).hairOil = Boolean(el.checked); saveState(); }
+      });
+
+      document.addEventListener('submit', function (e) {
+        var form = e.target;
+        var f = form.getAttribute && form.getAttribute('data-form');
+        if (!f) return;
+        e.preventDefault();
+        if (f === 'add-brain') {
+          var bi = document.getElementById('brainInput');
+          if (bi && bi.value.trim()) { state.brainDump.unshift({ id: uid('bd'), text: bi.value.trim() }); saveState('Lisätty'); render(); }
+        } else if (f === 'save-review') {
+          var rw = getWeek(form.getAttribute('data-id'));
+          var rk = form.getAttribute('data-value');
+          var t = rk === 'pe' ? rw.fridayReview : rw.sundayReview;
+          t.q1 = (document.getElementById('revQ1') || {}).value || '';
+          t.q2 = (document.getElementById('revQ2') || {}).value || '';
+          t.q3 = (document.getElementById('revQ3') || {}).value || '';
+          saveState('Katsaus tallennettu'); render();
+        } else if (f === 'add-spont') {
+          var type = (activeModal && activeModal.extra && activeModal.extra.type) || SPONTANEOUS_TYPES[0];
+          if (type === 'Muu') { var sc = document.getElementById('spCustom'); type = (sc && sc.value.trim()) || 'Muu liike'; }
+          var sm = parseInt((document.getElementById('spMin') || {}).value, 10);
+          var sd = (document.getElementById('spDate') || {}).value || state.selectedDate;
+          state.spontaneousWorkouts.unshift({ id: uid('sp'), date: sd, type: type, minutes: isNaN(sm) ? 0 : sm });
+          saveState('Liike kirjattu'); closeModal(); render();
+        } else if (f === 'add-saving') {
+          var cat = document.getElementById('svCat').value;
+          var src = document.getElementById('svSrc').value;
+          var amt = parseInt(document.getElementById('svAmt').value, 10);
+          var date = document.getElementById('svDate').value || state.selectedDate;
+          var note = document.getElementById('svNote').value.trim();
+          if (!isNaN(amt) && amt > 0) {
+            state.savingsLedger.unshift({ id: uid('sv'), date: date, category: cat, source: src, amount: amt, note: note });
+            saveState('Säästö kirjattu'); closeModal(); render();
+          }
+        } else if (f === 'add-waitlist') {
+          var wt = document.getElementById('wlTitle').value.trim();
+          var wa = parseInt(document.getElementById('wlAmt').value, 10);
+          var wd = document.getElementById('wlDate').value || state.selectedDate;
+          var wr = document.getElementById('wlReason').value;
+          if (wt && !isNaN(wa) && wa > 0) {
+            state.waitlist.unshift({ id: uid('wl'), title: wt, amount: wa, date: wd, reason: wr });
+            saveState('Lisätty odotuslistalle'); closeModal(); render();
+          }
+        } else if (f === 'fun-custom') {
+          var fv = parseInt((document.getElementById('funCustomInput') || {}).value, 10);
+          if (!isNaN(fv) && fv > 0) { state.funMoneyHistory.push(fv); saveState('Kirjattu'); render(); }
+        } else if (f === 'add-book') {
+          var bt = document.getElementById('bkTitle').value.trim();
+          var ba = document.getElementById('bkAuthor').value.trim();
+          var bs = document.getElementById('bkStatus').value;
+          if (bt) { state.bookshelf.push({ id: uid('bk'), title: bt, author: ba, status: bs }); saveState('Kirja lisätty'); render(); }
+        } else if (f === 'add-idea') {
+          var ii = document.getElementById('piInput');
+          if (ii && ii.value.trim()) { state.passiveIdeas.push({ id: uid('pi'), text: ii.value.trim() }); saveState('Idea lisätty'); render(); }
+        }
+      });
+
+      // ============================================================
+      // 14. ALUSTUS
+      // ============================================================
+      function initApp() {
+        var sideLogo = document.getElementById('sidebarPeonyLogo');
+        var mobLogo = document.getElementById('mobilePeonyLogo');
+        if (sideLogo) sideLogo.innerHTML = renderPeonySvg(74);
+        if (mobLogo) mobLogo.innerHTML = renderPeonySvg(30);
+
+        try {
+          var proto = String(location.protocol || '');
+          var host = String(location.hostname || '');
+          var safeHost = (proto === 'https:' || proto === 'http:') && host.indexOf('googleusercontent') === -1 && host.indexOf('sandbox') === -1;
+          if (safeHost && 'serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(function () {});
+          }
+        } catch (e) {}
+
+        render();
+      }
+
+      if (document.readyState !== 'loading') initApp();
+      else document.addEventListener('DOMContentLoaded', initApp);
+    })();
+  </script>
+</body>
+</html>
