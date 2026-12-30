@@ -1076,11 +1076,12 @@
           return false;
         }
       }
-      function safeClear() {
-        try {
-          for (var i = 0; i < LEGACY_KEYS.length; i++) window.localStorage.removeItem(LEGACY_KEYS[i]);
-        } catch (e) { usingMemoryOnly = true; }
-        memoryStorage = {};
+     function safeClear() {
+     try {
+       window.localStorage.removeItem(STORAGE_KEY);
+       for (var i = 0; i < LEGACY_KEYS.length; i++) window.localStorage.removeItem(LEGACY_KEYS[i]);
+     } catch (e) { usingMemoryOnly = true; }
+     memoryStorage = {};
       }
 
       function createDefaultState() {
@@ -1201,15 +1202,18 @@
         return out;
       }
 
-      function loadState() {
-        var raw = null;
-        for (var i = 0; i < LEGACY_KEYS.length; i++) {
-          var found = safeGet(LEGACY_KEYS[i]);
-          if (found) { raw = found; break; }
-        }
-        if (!raw) return createDefaultState();
-        try { return safeMergeState(JSON.parse(raw)); } catch (e) { return createDefaultState(); }
-      }
+        function loadState() {
+     var raw = safeGet(STORAGE_KEY);
+     if (!raw) {
+       for (var i = 0; i < LEGACY_KEYS.length; i++) {
+         var found = safeGet(LEGACY_KEYS[i]);
+         if (found) { raw = found; break; }
+       }
+     }
+     if (!raw) return createDefaultState();
+     try { return safeMergeState(JSON.parse(raw)); } catch (e) { return createDefaultState(); }
+   }
+
 
       var state = loadState();
 
