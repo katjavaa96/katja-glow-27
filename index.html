@@ -1241,7 +1241,7 @@
 
         var valid = ['koti', 'rytmi', 'keho', 'raha', 'glow', 'asetukset'];
         if (valid.indexOf(out.currentView) === -1) out.currentView = 'koti';
-        if (!out.selectedDate) out.selectedDate = todayStr();
+        out.selectedDate = todayStr();
         return out;
       }
 
